@@ -14,10 +14,16 @@ import WorldBankIndicatorListByTopic from "@Components/wb/WorldBankIndicatorList
 
 import MainLayout from "@Layouts/MainLayout";
 
+import Dashboard from "@Views/Dashboard";
 import Home from "@Views/Home";
 import SearchResults from "@Views/SearchResults";
 
 const navbar_items = [
+  {
+    href: "/dashboard",
+    icon: <DashboardIcon />,
+    title: "Dashboard",
+  },
   {
     href: "/browse/indicators",
     icon: <DashboardIcon />,
@@ -38,6 +44,9 @@ const routes = [
     children: [
       // New homepage
       { path: "/", element: <Home /> },
+
+      // Dashboard
+      { path: "dashboard", element: <Dashboard /> },
 
       // Search
       { path: "search", element: <SearchResults /> },
