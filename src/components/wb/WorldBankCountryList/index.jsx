@@ -1,120 +1,127 @@
-import { groupBy, keys, map } from "lodash";
-import React, { useState } from "react";
+import { isEmpty } from "lodash";
+import React, { useCallback, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
 
+import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-  Radio,
-  RadioGroup,
+  Container,
+  Grid,
+  InputAdornment,
+  MenuItem,
+  Select,
+  Skeleton,
+  TextField,
   Typography,
 } from "@mui/material";
 
-import {
-  ChipListWithClickToggle,
-  DropdownMenu,
-  SearchTextInput,
-} from "@fengxia41103/storybook";
-
-import FilterDrawer from "@Components/common/FilterDrawer";
-import WorldBankActiveCountryList from "@Components/wb/WorldBankActiveCountryList";
-
-import { toggleActiveCountry } from "@Models/worldbank";
+import CountryCard from "@Components/wb/CountryCard";
 
 const WorldBankCountryList = () => {
-  const [group, setGroup] = useState("name");
-  const [searching, setSearching] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [regionFilter, setRegionFilter] = useState("all");
 
-  // redux
   const countries = useSelector((state) => state.wb.countries);
-  const activeCountries = useSelector((state) => state.wb.activeCountries);
-  const dispatch = useDispatch();
 
-  const group_by_change = (event) => {
-    setGroup(event.target.value);
-  };
-
-  const search_filter_change = (event) => {
-    const tmp = event.target.value.trim().toUpperCase();
-    setSearching(tmp);
-  };
-
-  const menu = (
-    <Box>
-      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-        Group By
-      </Typography>
-      <FormControl component="fieldset">
-        <RadioGroup
-          aria-label="Group By"
-          name="group_by"
-          value={group}
-          onChange={group_by_change}
-        >
-          <FormControlLabel value="name" control={<Radio />} label="Alphabet" />
-          <FormControlLabel value="region" control={<Radio />} label="Region" />
-        </RadioGroup>
-      </FormControl>
-    </Box>
+  // Get unique regions
+  const regions = useMemo(
+    () => [
+      "all",
+      ...new Set(
+        countries
+          .map((c) => c.region?.value)
+          .filter((r) => r && r !== "Aggregates"),
+      ),
+    ],
+    [countries],
   );
 
-  const afterGroupBy = groupBy(
-    // filter by partial searching
-    countries.filter((x) => x.name.toUpperCase().includes(searching)),
-    (x) => {
-      switch (group) {
-        case "name":
-          return x.name.charAt(0);
-        case "region":
-          return x.region.value;
-      }
-    },
+  // Filter countries
+  const filteredCountries = useMemo(
+    () =>
+      countries.filter((country) => {
+        const matchesSearch =
+          country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          country.id.toLowerCase().includes(searchTerm.toLowerCase());
+
+        const matchesRegion =
+          regionFilter === "all" || country.region?.value === regionFilter;
+
+        // Exclude aggregates
+        const isNotAggregate = country.region?.value !== "Aggregates";
+
+        return matchesSearch && matchesRegion && isNotAggregate;
+      }),
+    [countries, searchTerm, regionFilter],
   );
-
-  const countryClickHandler = (countryCode) => {
-    dispatch(toggleActiveCountry(countryCode));
-  };
-
-  const sortedIndexes = keys(afterGroupBy).sort();
-  const list = map(sortedIndexes, (group) => {
-    const countriesInGroup = afterGroupBy[group];
-
-    return (
-      <Box key={group} mb={3}>
-        <Typography variant="h1" mb={3}>
-          {group}
-        </Typography>
-
-        <ChipListWithClickToggle
-          fullList={countriesInGroup}
-          activeList={activeCountries}
-          onClick={countryClickHandler}
-        />
-      </Box>
-    );
-  });
 
   return (
-    <FilterDrawer
-      title="Selected Countries"
-      filterContent={
-        <>
-          <WorldBankActiveCountryList />
-          <Box mt={3}>{menu}</Box>
-        </>
-      }
-    >
-      <SearchTextInput
-        title="Filter by Country Name"
-        searching={searching}
-        searchChangeHandler={search_filter_change}
-      />
+    <Container maxWidth="lg" sx={{ py: 4 }}>
+      {/* Header */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+          Countries
+        </Typography>
+        <Typography variant="h6" color="text.secondary">
+          {filteredCountries.length} countries
+        </Typography>
+      </Box>
 
-      {list}
-    </FilterDrawer>
+      {/* Filters */}
+      <Box sx={{ mb: 4, display: "flex", gap: 2, flexWrap: "wrap" }}>
+        <TextField
+          placeholder="Search countries..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon />
+              </InputAdornment>
+            ),
+          }}
+          sx={{ flex: 1, minWidth: 300 }}
+        />
+
+        <Select
+          value={regionFilter}
+          onChange={(e) => setRegionFilter(e.target.value)}
+          sx={{ minWidth: 200 }}
+        >
+          <MenuItem value="all">All Regions</MenuItem>
+          {regions.slice(1).map((region) => (
+            <MenuItem key={region} value={region}>
+              {region}
+            </MenuItem>
+          ))}
+        </Select>
+      </Box>
+
+      {/* Country Grid */}
+      {countries.length === 0 ? (
+        <Grid container spacing={3}>
+          {[...Array(6)].map((_, idx) => (
+            <Grid item xs={12} sm={6} md={4} key={idx}>
+              <Skeleton variant="rectangular" height={150} />
+            </Grid>
+          ))}
+        </Grid>
+      ) : isEmpty(filteredCountries) ? (
+        <Box sx={{ textAlign: "center", py: 8 }}>
+          <Typography variant="h6" color="text.secondary">
+            No countries found
+          </Typography>
+        </Box>
+      ) : (
+        <Grid container spacing={3}>
+          {filteredCountries.map((country) => (
+            <Grid item xs={12} sm={6} md={4} key={country.id}>
+              <CountryCard country={country} />
+            </Grid>
+          ))}
+        </Grid>
+      )}
+    </Container>
   );
 };
 

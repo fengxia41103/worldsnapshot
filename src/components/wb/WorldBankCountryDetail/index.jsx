@@ -1,184 +1,151 @@
-import { isUndefined } from "lodash";
-import React from "react";
-import { useSelector } from "react-redux";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 
-import { Box, Card, CardContent, CardHeader, Typography } from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import PublicIcon from "@mui/icons-material/Public";
+import {
+  Box,
+  Card,
+  CardContent,
+  Chip,
+  Container,
+  IconButton,
+  Paper,
+  Typography,
+} from "@mui/material";
 
-import { GlossaryDT } from "@fengxia41103/storybook";
+import IndicatorSelector from "@Components/wb/IndicatorSelector";
+import WorldBankIndicatorDetail from "@Components/wb/WorldBankIndicatorDetail";
 
-import GoogleDescriptionFetcher from "@Components/common/GoogleDescriptionFetcher";
-import WorldBankGraph from "@Components/wb/WorldBankGraph";
-
-const DEFAULT_INDICATORS = [
-  {
-    title: "GNI per capita, Atlas method (current US$)",
-    indicator: "NY.GNP.PCAP.CD",
-    type: "bar",
-    source: "wb",
-  },
-  {
-    title: "Inflation, GDP deflator (annual %)",
-    indicator: "NY.GDP.DEFL.KD.ZG",
-    type: "bar",
-    source: "wb",
-  },
-  {
-    title: "Inflation, consumer prices (annual %)",
-    indicator: "FP.CPI.TOTL.ZG",
-    type: "bar",
-    source: "wb",
-  },
-  {
-    title: "Real interest rate (%)",
-    indicator: "FR.INR.RINR",
-    source: "wb",
-  },
-  {
-    title: "Population living in slums, (% of urban population)",
-    indicator: "EN.POP.SLUM.UR.ZS",
-    type: "bar",
-    source: "wb",
-  },
-  {
-    title: "Revenue, excluding grants (% of GDP)",
-    indicator: "GC.REV.XGRT.GD.ZS",
-    source: "wb",
-  },
-  {
-    title:
-      "External debt stocks, public and publicly guaranteed (PPG) (DOD, current US$)",
-    indicator: "DT.DOD.DPPG.CD",
-    source: "wb",
-  },
-  {
-    title: "Bank nonperforming loans to total gross loans (%)",
-    indicator: "FB.AST.NPER.ZS",
-    type: "bar",
-    source: "wb",
-  },
-  {
-    title: "Bank capital to assets ratio (%)",
-    indicator: "FB.BNK.CAPA.ZS",
-    source: "wb",
-  },
-  {
-    title: "Broad money growth (annual %)",
-    indicator: "FM.LBL.BMNY.ZG",
-    source: "wb",
-  },
-  {
-    title: "Exports of goods and services (% of GDP)",
-    indicator: "NE.EXP.GNFS.ZS",
-    source: "wb",
-  },
-  {
-    title: "Imports of goods and services (% of GDP)",
-    indicator: "NE.IMP.GNFS.ZS",
-    source: "wb",
-  },
-  {
-    title: "Foreign direct investment, net inflows (BoP, current US$)",
-    indicator: "BX.KLT.DINV.CD.WD",
-    source: "wb",
-  },
-  {
-    title: "Stocks traded, total value (% of GDP)",
-    indicator: "CM.MKT.TRAD.GD.ZS",
-    source: "wb",
-  },
-  {
-    title: "Stocks traded, turnover ratio of domestic shares (%)",
-    indicator: "CM.MKT.TRNR",
-    source: "wb",
-  },
-  {
-    title: "Expense (% of GDP)",
-    indicator: "GC.XPN.TOTL.GD.ZS",
-    source: "wb",
-  },
-  {
-    title: "Tax revenue (% of GDP)",
-    indicator: "GC.TAX.TOTL.GD.ZS",
-    source: "wb",
-  },
-  {
-    title: "Patent applications, residents",
-    indicator: "IP.PAT.RESD",
-    source: "wb",
-  },
-  {
-    title: "Patent applications, nonresidents",
-    indicator: "IP.PAT.NRES",
-    source: "wub",
-  },
-  {
-    title: "Scientific and technical journal articles",
-    indicator: "IP.JRN.ARTC.SC",
-    source: "wb",
-  },
-  {
-    title: "Research and development expenditure (% of GDP)",
-    indicator: "GB.XPD.RSDV.GD.ZS",
-    source: "wb",
-  },
-  {
-    title: "CO2 emissions (metric tons per capita)",
-    indicator: "EN.ATM.CO2E.PC",
-    source: "wb",
-  },
-  {
-    title: "Energy use (kg of oil equivalent per capita)",
-    indicator: "EG.USE.PCAP.KG.OE",
-    source: "wb",
-  },
-];
-
-const IndicatorCard = ({ indicator, indicatorDetail }) => {
-  const { name, description = "" } = indicatorDetail;
-
-  return (
-    <Card key={indicator}>
-      <CardHeader
-        title={
-          <Box sx={{ width: "100vw" }}>
-            <GoogleDescriptionFetcher term={name} description={description}>
-              {(finalDescription) => (
-                <GlossaryDT term={name} description={finalDescription} />
-              )}
-            </GoogleDescriptionFetcher>
-          </Box>
-        }
-      />
-      <CardContent>
-        <WorldBankGraph {...{ indicator }} />
-      </CardContent>
-    </Card>
-  );
-};
+import {
+  removeSelectedIndicator,
+  toggleActiveCountry,
+} from "@Models/worldbank";
 
 const WorldBankCountryDetail = () => {
-  const { countryCode = "USA" } = useParams();
+  const { countryCode } = useParams();
+  const dispatch = useDispatch();
+
+  const countries = useSelector((state) => state.wb.countries);
   const indicators = useSelector((state) => state.wb.indicators);
+  const selectedIndicators = useSelector(
+    (state) => state.wb.selectedIndicators,
+  );
+  const activeCountries = useSelector((state) => state.wb.activeCountries);
 
-  if (indicators.length === 0) return null;
+  const country = countries.find((c) => c.id === countryCode);
 
-  const graphs = DEFAULT_INDICATORS.map((x) => {
-    const { indicator } = x;
-    const [indicatorDetail] = indicators.filter((i) => i.id === indicator);
+  // Set this country as active
+  useEffect(() => {
+    if (countryCode && !activeCountries.includes(countryCode)) {
+      dispatch(toggleActiveCountry(countryCode));
+    }
+  }, [countryCode, activeCountries, dispatch]);
 
-    if (isUndefined(indicatorDetail)) return null;
-
+  if (!country) {
     return (
-      <IndicatorCard
-        key={indicator}
-        indicator={indicator}
-        indicatorDetail={indicatorDetail}
-      />
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Typography variant="h5" color="text.secondary">
+          Country not found
+        </Typography>
+      </Container>
     );
-  });
+  }
 
-  return <>{graphs}</>;
+  return (
+    <Container maxWidth="lg" sx={{ py: 4 }}>
+      {/* Country Header */}
+      <Paper elevation={2} sx={{ p: 4, mb: 4 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-start", mb: 3 }}>
+          <PublicIcon sx={{ fontSize: 64, mr: 3, color: "primary.main" }} />
+          <Box sx={{ flex: 1 }}>
+            <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+              {country.name}
+            </Typography>
+            <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
+              {country.id}
+            </Typography>
+            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+              {country.region?.value && (
+                <Chip label={country.region.value} color="primary" />
+              )}
+              {country.incomeLevel?.value && (
+                <Chip label={country.incomeLevel.value} color="secondary" />
+              )}
+              {country.capitalCity && (
+                <Chip
+                  label={`Capital: ${country.capitalCity}`}
+                  variant="outlined"
+                />
+              )}
+            </Box>
+          </Box>
+        </Box>
+      </Paper>
+
+      {/* Actions */}
+      <Box sx={{ mb: 4 }}>
+        <IndicatorSelector />
+      </Box>
+
+      {/* Selected Indicators */}
+      {selectedIndicators.length === 0 ? (
+        <Paper sx={{ p: 8, textAlign: "center" }}>
+          <Typography variant="h6" color="text.secondary" gutterBottom>
+            No indicators selected
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Click "Add Indicator" to start visualizing data
+          </Typography>
+        </Paper>
+      ) : (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          {selectedIndicators.map((indicatorId) => {
+            const indicator = indicators.find((i) => i.id === indicatorId);
+            if (!indicator) return null;
+
+            return (
+              <Card key={indicatorId} elevation={2}>
+                <CardContent>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      mb: 2,
+                    }}
+                  >
+                    <Box sx={{ flex: 1 }}>
+                      <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
+                        {indicator.name}
+                      </Typography>
+                      {indicator.description && (
+                        <Typography variant="body2" color="text.secondary">
+                          {indicator.description}
+                        </Typography>
+                      )}
+                    </Box>
+                    <IconButton
+                      onClick={() =>
+                        dispatch(removeSelectedIndicator(indicatorId))
+                      }
+                      color="error"
+                      size="small"
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </Box>
+
+                  <WorldBankIndicatorDetail indicator={indicatorId} />
+                </CardContent>
+              </Card>
+            );
+          })}
+        </Box>
+      )}
+    </Container>
+  );
 };
 
 export default WorldBankCountryDetail;

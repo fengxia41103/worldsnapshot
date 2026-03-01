@@ -21,6 +21,13 @@ export const wbSlice = createSlice({
 
     // API errors for (country, indicator) combos
     activeDataErrors: [],
+
+    // user-selected indicators to display on country profile
+    selectedIndicators: [
+      "NY.GDP.MKTP.CD", // GDP (current US$)
+      "SP.POP.TOTL", // Population, total
+      "NY.GDP.PCAP.CD", // GDP per capita (current US$)
+    ],
   },
   reducers: {
     // save countries from worldbank API
@@ -102,6 +109,27 @@ export const wbSlice = createSlice({
         state.indicatorFilterKeywords = uniq([...existing, newKeyword]);
       }
     },
+
+    // add indicator to selected list
+    addSelectedIndicator: (state, action) => {
+      const { payload: indicatorId } = action;
+      if (!state.selectedIndicators.includes(indicatorId)) {
+        state.selectedIndicators = [...state.selectedIndicators, indicatorId];
+      }
+    },
+
+    // remove indicator from selected list
+    removeSelectedIndicator: (state, action) => {
+      const { payload: indicatorId } = action;
+      state.selectedIndicators = state.selectedIndicators.filter(
+        (id) => id !== indicatorId,
+      );
+    },
+
+    // clear all selected indicators
+    clearSelectedIndicators: (state) => {
+      state.selectedIndicators = [];
+    },
   },
 });
 
@@ -144,6 +172,9 @@ export const {
   setActiveDataError,
   toggleActiveCountry,
   toggleIndicatorFilterKeyword,
+  addSelectedIndicator,
+  removeSelectedIndicator,
+  clearSelectedIndicators,
 } = wbSlice.actions;
 
 export const WorldBankReducer = wbSlice.reducer;
