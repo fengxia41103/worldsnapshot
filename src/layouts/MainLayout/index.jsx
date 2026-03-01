@@ -32,7 +32,7 @@ const MainLayout = (props) => {
             </Grid>
           )}
           <Grid item xs={12} lg={isDesktopNavOpen ? 10 : 12}>
-            <Box sx={{ p: 3, mt: 12 }}>
+            <Box sx={{ p: "1em", mt: 12 }}>
               <Outlet />
             </Box>
           </Grid>
