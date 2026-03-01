@@ -82,7 +82,7 @@ const WorldBankIndicatorList = () => {
 
       <SearchTextInput
         debounceTimeout={600}
-        title="Filter by Country Name"
+        title="Filter by indicator names"
         searching={searching}
         searchChangeHandler={search_filter_change}
       />
