@@ -8,7 +8,6 @@ import {
   Divider,
   Drawer,
   List,
-  Toolbar,
   Typography,
   useMediaQuery,
   useTheme,
@@ -18,13 +17,7 @@ import GlobalContext from "@/context";
 
 import NavBarItem from "@Layouts/NavBarItem";
 
-const NavBar = ({
-  onMobileClose,
-  openMobile,
-  openDesktop,
-  items,
-  drawerWidth,
-}) => {
+const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
   const { user: username } = useContext(GlobalContext);
   const location = useLocation();
   const theme = useTheme();
@@ -37,10 +30,11 @@ const NavBar = ({
   }, [location.pathname]);
 
   const content = (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Toolbar />
-      <Box sx={{ p: 2 }}>
-        <Typography variant="h6" color="text.secondary" gutterBottom>
+    <Box
+      sx={{ height: "100%", display: "flex", flexDirection: "column", pt: 2 }}
+    >
+      <Box sx={{ px: 2, pb: 2 }}>
+        <Typography variant="h6" color="text.secondary">
           Navigation
         </Typography>
       </Box>
@@ -70,7 +64,7 @@ const NavBar = ({
           variant="temporary"
           sx={{
             "& .MuiDrawer-paper": {
-              width: drawerWidth,
+              width: 280,
               boxSizing: "border-box",
             },
           }}
@@ -78,21 +72,17 @@ const NavBar = ({
           {content}
         </Drawer>
       ) : (
-        <Drawer
-          anchor="left"
-          open={openDesktop}
-          variant="persistent"
+        <Box
           sx={{
-            width: openDesktop ? drawerWidth : 0,
-            flexShrink: 0,
-            "& .MuiDrawer-paper": {
-              width: drawerWidth,
-              boxSizing: "border-box",
-            },
+            width: "100%",
+            height: "100vh",
+            position: "sticky",
+            top: 64,
+            overflowY: "auto",
           }}
         >
           {content}
-        </Drawer>
+        </Box>
       )}
     </>
   );
@@ -102,7 +92,6 @@ NavBar.propTypes = {
   onMobileClose: PropTypes.func,
   openMobile: PropTypes.bool,
   openDesktop: PropTypes.bool,
-  drawerWidth: PropTypes.number,
   items: PropTypes.arrayOf(
     PropTypes.shape({
       href: PropTypes.string,
@@ -116,7 +105,6 @@ NavBar.defaultProps = {
   onMobileClose: () => {},
   openMobile: false,
   openDesktop: true,
-  drawerWidth: 280,
   items: [],
 };
 
