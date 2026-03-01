@@ -20,6 +20,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import LazyGraph from "@Components/wb/LazyGraph";
 import WorldBankGraph from "@Components/wb/WorldBankGraph";
 
 const Dashboard = () => {
@@ -164,6 +165,9 @@ const Dashboard = () => {
 
             const indicatorCountries = getCountriesForIndicator(indicatorId);
 
+            // Skip if no countries have data for this indicator
+            if (indicatorCountries.length === 0) return null;
+
             return (
               <Grid item {...getGridSize()} key={indicatorId}>
                 <Card elevation={2} sx={{ height: "100%" }}>
@@ -201,7 +205,7 @@ const Dashboard = () => {
                       ))}
                     </Box>
 
-                    <WorldBankGraph indicator={indicatorId} />
+                    <LazyGraph indicator={indicatorId} />
                   </CardContent>
                 </Card>
               </Grid>

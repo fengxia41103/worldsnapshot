@@ -23,6 +23,13 @@ const WorldBankIndicatorList = () => {
   const [sourceFilter, setSourceFilter] = useState("all");
 
   const indicators = useSelector((state) => state.wb.indicators);
+  const activeData = useSelector((state) => state.wb.activeData);
+
+  // Get indicators with data
+  const indicatorsWithData = useMemo(
+    () => new Set(activeData.map((d) => d.indicator)),
+    [activeData],
+  );
 
   // Get unique topics and sources
   const topics = useMemo(
@@ -50,29 +57,37 @@ const WorldBankIndicatorList = () => {
   );
 
   // Filter indicators
-  const filteredIndicators = useMemo(
-    () =>
-      indicators.filter((indicator) => {
-        const matchesSearch =
-          indicator.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (indicator.description &&
-            indicator.description
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase()));
+  const filteredIndicators = useMemo(() => {
+    const filtered = indicators.filter((indicator) => {
+      const matchesSearch =
+        indicator.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (indicator.description &&
+          indicator.description
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()));
 
-        const indicatorTopic =
-          indicator.topics?.[0]?.value || indicator.topics?.[0];
-        const matchesTopic =
-          topicFilter === "all" || indicatorTopic === topicFilter;
+      const indicatorTopic =
+        indicator.topics?.[0]?.value || indicator.topics?.[0];
+      const matchesTopic =
+        topicFilter === "all" || indicatorTopic === topicFilter;
 
-        const indicatorSource = indicator.source?.value || indicator.source;
-        const matchesSource =
-          sourceFilter === "all" || indicatorSource === sourceFilter;
+      const indicatorSource = indicator.source?.value || indicator.source;
+      const matchesSource =
+        sourceFilter === "all" || indicatorSource === sourceFilter;
 
-        return matchesSearch && matchesTopic && matchesSource;
-      }),
-    [indicators, searchTerm, topicFilter, sourceFilter],
-  );
+      return matchesSearch && matchesTopic && matchesSource;
+    });
+
+    // Sort: indicators with data first, then alphabetically
+    return filtered.sort((a, b) => {
+      const aHasData = indicatorsWithData.has(a.id);
+      const bHasData = indicatorsWithData.has(b.id);
+
+      if (aHasData && !bHasData) return -1;
+      if (!aHasData && bHasData) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  }, [indicators, searchTerm, topicFilter, sourceFilter, indicatorsWithData]);
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
