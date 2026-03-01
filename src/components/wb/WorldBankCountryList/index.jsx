@@ -43,19 +43,22 @@ const WorldBankCountryList = () => {
   };
 
   const menu = (
-    <FormControl component="fieldset">
-      <FormLabel component="legend">Group By</FormLabel>
-      <RadioGroup
-        aria-label="Group By"
-        name="group_by"
-        value={group}
-        onChange={group_by_change}
-        row
-      >
-        <FormControlLabel value="name" control={<Radio />} label="Alphabet" />
-        <FormControlLabel value="region" control={<Radio />} label="Region" />
-      </RadioGroup>
-    </FormControl>
+    <Box>
+      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+        Group By
+      </Typography>
+      <FormControl component="fieldset">
+        <RadioGroup
+          aria-label="Group By"
+          name="group_by"
+          value={group}
+          onChange={group_by_change}
+        >
+          <FormControlLabel value="name" control={<Radio />} label="Alphabet" />
+          <FormControlLabel value="region" control={<Radio />} label="Region" />
+        </RadioGroup>
+      </FormControl>
+    </Box>
   );
 
   const afterGroupBy = groupBy(
@@ -100,9 +103,7 @@ const WorldBankCountryList = () => {
       filterContent={
         <>
           <WorldBankActiveCountryList />
-          <Box mt={3}>
-            <DropdownMenu content={menu} />
-          </Box>
+          <Box mt={3}>{menu}</Box>
         </>
       }
     >
