@@ -2,7 +2,9 @@ import { isEmpty } from "lodash";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 
+import CloseFullscreenIcon from "@mui/icons-material/CloseFullscreen";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import ViewStreamIcon from "@mui/icons-material/ViewStream";
@@ -12,6 +14,7 @@ import {
   CardContent,
   Chip,
   Container,
+  Dialog,
   Grid,
   IconButton,
   ToggleButton,
@@ -25,6 +28,7 @@ import WorldBankGraph from "@Components/wb/WorldBankGraph";
 
 const Dashboard = () => {
   const [columns, setColumns] = useState(1); // 1, 2, or 3 columns
+  const [fullscreenIndicator, setFullscreenIndicator] = useState(null);
 
   const activeData = useSelector((state) => state.wb.activeData);
   const indicators = useSelector((state) => state.wb.indicators);
@@ -172,9 +176,27 @@ const Dashboard = () => {
               <Grid item {...getGridSize()} key={indicatorId}>
                 <Card elevation={2} sx={{ height: "100%" }}>
                   <CardContent>
-                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
-                      {indicator.name}
-                    </Typography>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        mb: 1,
+                      }}
+                    >
+                      <Typography
+                        variant="h6"
+                        sx={{ fontWeight: 600, flex: 1 }}
+                      >
+                        {indicator.name}
+                      </Typography>
+                      <IconButton
+                        size="small"
+                        onClick={() => setFullscreenIndicator(indicatorId)}
+                      >
+                        <FullscreenIcon />
+                      </IconButton>
+                    </Box>
                     {indicator.description && (
                       <Typography
                         variant="body2"
@@ -212,6 +234,64 @@ const Dashboard = () => {
             );
           })}
         </Grid>
+      )}
+
+      {/* Fullscreen Dialog */}
+      {fullscreenIndicator && (
+        <Dialog
+          open={true}
+          onClose={() => setFullscreenIndicator(null)}
+          maxWidth={false}
+          fullWidth
+          PaperProps={{
+            sx: {
+              width: "95vw",
+              height: "95vh",
+              maxWidth: "none",
+              m: 2,
+            },
+          }}
+        >
+          <Box
+            sx={{
+              p: 3,
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                mb: 2,
+              }}
+            >
+              <Box sx={{ flex: 1 }}>
+                <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
+                  {indicators.find((i) => i.id === fullscreenIndicator)?.name}
+                </Typography>
+                {indicators.find((i) => i.id === fullscreenIndicator)
+                  ?.description && (
+                  <Typography variant="body2" color="text.secondary">
+                    {
+                      indicators.find((i) => i.id === fullscreenIndicator)
+                        ?.description
+                    }
+                  </Typography>
+                )}
+              </Box>
+              <IconButton onClick={() => setFullscreenIndicator(null)}>
+                <CloseFullscreenIcon />
+              </IconButton>
+            </Box>
+
+            <Box sx={{ flex: 1, overflow: "auto" }}>
+              <WorldBankGraph indicator={fullscreenIndicator} />
+            </Box>
+          </Box>
+        </Dialog>
       )}
     </Container>
   );
