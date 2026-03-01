@@ -46,10 +46,10 @@ const WorldBankGraph = (props) => {
 
   if (indicatorErrors.length > 0) {
     return (
-      <Box sx={{ p: 4 }}>
+      <Box sx={{ p: 3, bgcolor: "error.light", borderRadius: 1 }}>
         {indicatorErrors.map((err, idx) => (
-          <Typography key={idx} variant="body1" color="error" gutterBottom>
-            {err.countryCode}: {err.error}
+          <Typography key={idx} variant="body2" color="error.dark" gutterBottom>
+            <strong>{err.countryCode}:</strong> {err.error}
           </Typography>
         ))}
       </Box>
@@ -59,7 +59,7 @@ const WorldBankGraph = (props) => {
   if (isEmpty(indicatorData)) {
     return (
       <Box sx={{ p: 4, textAlign: "center" }}>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" color="common.white">
           Data is not available for this indicator.
         </Typography>
       </Box>
@@ -74,7 +74,7 @@ const WorldBankGraph = (props) => {
   if (isEmpty(firstSetData)) {
     return (
       <Box sx={{ p: 4, textAlign: "center" }}>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" color="common.white">
           No data available for this indicator.
         </Typography>
       </Box>

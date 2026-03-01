@@ -1,12 +1,7 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 
-import AnnouncementIcon from "@mui/icons-material/Announcement";
-import BusinessIcon from "@mui/icons-material/Business";
-import CompareIcon from "@mui/icons-material/Compare";
 import DashboardIcon from "@mui/icons-material/Dashboard";
-import EventNoteIcon from "@mui/icons-material/EventNote";
-import SortIcon from "@mui/icons-material/Sort";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 
 import { NotFoundView } from "@fengxia41103/storybook";
@@ -19,14 +14,17 @@ import WorldBankIndicatorListByTopic from "@Components/wb/WorldBankIndicatorList
 
 import MainLayout from "@Layouts/MainLayout";
 
+import Home from "@Views/Home";
+import SearchResults from "@Views/SearchResults";
+
 const navbar_items = [
   {
-    href: "/indicators",
+    href: "/browse/indicators",
     icon: <DashboardIcon />,
     title: "Indicators",
   },
   {
-    href: "/countries",
+    href: "/browse/countries",
     icon: <TrendingUpIcon />,
     title: "Countries",
   },
@@ -38,25 +36,30 @@ const routes = [
     path: "/",
     element: <MainLayout sideNavs={navbar_items} />,
     children: [
-      {
-        path: "indicators",
-        element: <WorldBankIndicatorList />,
-      },
+      // New homepage
+      { path: "/", element: <Home /> },
+
+      // Search
+      { path: "search", element: <SearchResults /> },
+
+      // Browse routes
+      { path: "browse/indicators", element: <WorldBankIndicatorList /> },
+      { path: "browse/countries", element: <WorldBankCountryList /> },
+
+      // Detail routes
       { path: "sources/:source", element: <WorldBankIndicatorListBySource /> },
       { path: "topics/:topic", element: <WorldBankIndicatorListByTopic /> },
+      { path: "country/:countryCode", element: <WorldBankCountryDetail /> },
 
+      // Legacy redirects
+      {
+        path: "indicators",
+        element: <Navigate to="/browse/indicators" replace />,
+      },
       {
         path: "countries",
-        element: <WorldBankCountryList />,
+        element: <Navigate to="/browse/countries" replace />,
       },
-
-      {
-        path: "countries/:countryCode",
-        element: <WorldBankCountryDetail />,
-      },
-
-      // landing page, default to countries
-      { path: "/", element: <Navigate to="/countries" /> },
 
       { path: "404", element: <NotFoundView /> },
     ],
