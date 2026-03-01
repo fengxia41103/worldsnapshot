@@ -69,6 +69,18 @@ const WorldBankGraph = (props) => {
   // get categories
   const [firstSet] = indicatorData;
   const { data: firstSetData } = firstSet;
+
+  // Check if data array is empty
+  if (isEmpty(firstSetData)) {
+    return (
+      <Box sx={{ p: 4, textAlign: "center" }}>
+        <Typography variant="body1" color="text.secondary">
+          No data available for this indicator.
+        </Typography>
+      </Box>
+    );
+  }
+
   const categories = firstSetData.map((x) => x.year);
 
   const chartData = indicatorData.map((x) => ({

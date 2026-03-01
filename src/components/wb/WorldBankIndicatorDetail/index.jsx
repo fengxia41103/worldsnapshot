@@ -90,13 +90,39 @@ const WorldBankIndicatorDetail = (props) => {
 
           const [metadata, values] = data;
 
-          // Validate response structure
+          // Validate response structure - treat no data as error
           if (!Array.isArray(values) || values.length === 0) {
             console.warn(`No data available for ${countryCode}/${indicator}`);
+
+            // Store as error in Redux
+            dispatch(
+              setActiveDataError({
+                countryCode,
+                indicator,
+                error: "No data available for this indicator",
+              }),
+            );
             return;
           }
 
           const cleanedData = cleanData(values);
+
+          // Check if all values are null (no actual data)
+          const hasData = cleanedData.some((d) => d.value !== 0);
+
+          if (!hasData) {
+            console.warn(`Empty data for ${countryCode}/${indicator}`);
+
+            // Store as error in Redux
+            dispatch(
+              setActiveDataError({
+                countryCode,
+                indicator,
+                error: "No data available",
+              }),
+            );
+            return;
+          }
 
           // update store
           dispatch(
