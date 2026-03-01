@@ -33,11 +33,7 @@ const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
     <Box
       sx={{ height: "100%", display: "flex", flexDirection: "column", pt: 2 }}
     >
-      <Box sx={{ px: 2, pb: 2 }}>
-        <Typography variant="h6" color="text.secondary">
-          Navigation
-        </Typography>
-      </Box>
+      <Box sx={{ px: 2, pb: 2 }}></Box>
       <Divider />
       <Box sx={{ flexGrow: 1, p: 2 }}>
         <List>
