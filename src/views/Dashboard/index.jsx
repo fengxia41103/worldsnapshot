@@ -157,7 +157,7 @@ const Dashboard = () => {
                   px: 2,
                   py: 0.5,
                   bgcolor: "primary.light",
-                  color: "primary.contrastText",
+                  color: "common.black",
                   borderRadius: 1,
                 }}
               >
