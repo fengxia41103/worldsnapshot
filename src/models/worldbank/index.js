@@ -18,6 +18,9 @@ export const wbSlice = createSlice({
 
     // saved API data, each represents a (country, indicator) combo
     activeData: [],
+
+    // API errors for (country, indicator) combos
+    activeDataErrors: [],
   },
   reducers: {
     // save countries from worldbank API
@@ -48,6 +51,20 @@ export const wbSlice = createSlice({
           countryCode,
           indicator,
           data,
+        },
+      ];
+    },
+
+    // save API error for a (countryCode, indicator)
+    setActiveDataError: (state, action) => {
+      const { countryCode, indicator, error } = action.payload;
+
+      state.activeDataErrors = [
+        ...state.activeDataErrors,
+        {
+          countryCode,
+          indicator,
+          error,
         },
       ];
     },
@@ -124,6 +141,7 @@ export const {
   setCountries,
   setIndicators,
   setActiveData,
+  setActiveDataError,
   toggleActiveCountry,
   toggleIndicatorFilterKeyword,
 } = wbSlice.actions;

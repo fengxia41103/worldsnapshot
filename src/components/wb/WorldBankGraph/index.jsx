@@ -1,20 +1,70 @@
 import { isEmpty } from "lodash";
 import PropTypes from "prop-types";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
-import { Box } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 
 import { HighchartGraph } from "@fengxia41103/storybook";
 
 const WorldBankGraph = (props) => {
   const { indicator } = props;
+  const [loading, setLoading] = useState(true);
 
   const activeData = useSelector((state) => state.wb.activeData);
+  const activeDataErrors = useSelector((state) => state.wb.activeDataErrors);
+  const activeCountries = useSelector((state) => state.wb.activeCountries);
 
   const indicatorData = activeData.filter((x) => x.indicator === indicator);
+  const indicatorErrors = activeDataErrors.filter(
+    (x) => x.indicator === indicator,
+  );
 
-  if (isEmpty(indicatorData)) return null;
+  useEffect(() => {
+    // Check if we have data or errors for all active countries
+    const processedCountries = [
+      ...indicatorData.map((x) => x.countryCode),
+      ...indicatorErrors.map((x) => x.countryCode),
+    ];
+
+    const hasAllResponses = activeCountries.every((countryCode) =>
+      processedCountries.includes(countryCode),
+    );
+
+    if (hasAllResponses) {
+      setLoading(false);
+    }
+  }, [indicatorData, indicatorErrors, activeCountries]);
+
+  if (loading) {
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (indicatorErrors.length > 0) {
+    return (
+      <Box sx={{ p: 4 }}>
+        {indicatorErrors.map((err, idx) => (
+          <Typography key={idx} variant="body1" color="error" gutterBottom>
+            {err.countryCode}: {err.error}
+          </Typography>
+        ))}
+      </Box>
+    );
+  }
+
+  if (isEmpty(indicatorData)) {
+    return (
+      <Box sx={{ p: 4, textAlign: "center" }}>
+        <Typography variant="body1" color="text.secondary">
+          Data is not available for this indicator.
+        </Typography>
+      </Box>
+    );
+  }
 
   // get categories
   const [firstSet] = indicatorData;

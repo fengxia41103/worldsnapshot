@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import WorldBankGraph from "@Components/wb/WorldBankGraph";
 
-import { setActiveData } from "@Models/worldbank";
+import { setActiveData, setActiveDataError } from "@Models/worldbank";
 
 const WorldBankIndicatorDetail = (props) => {
   const { indicator, start = "1960", end = "2023" } = props;
@@ -62,11 +62,39 @@ const WorldBankIndicatorDetail = (props) => {
 
       // get data from API and save to store
       fetch(theURL)
-        .then((response) => response.json())
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
         .then((data) => {
-          const [, values] = data;
+          // Check for API error response
+          if (Array.isArray(data) && data[0]?.message) {
+            const errorMsg = data[0].message[0]?.value || "Unknown error";
+            console.warn(
+              `API error for ${countryCode}/${indicator}:`,
+              data[0].message,
+            );
 
-          if (!!!values) return;
+            // Store error in Redux
+            dispatch(
+              setActiveDataError({
+                countryCode,
+                indicator,
+                error: errorMsg,
+              }),
+            );
+            return;
+          }
+
+          const [metadata, values] = data;
+
+          // Validate response structure
+          if (!Array.isArray(values) || values.length === 0) {
+            console.warn(`No data available for ${countryCode}/${indicator}`);
+            return;
+          }
 
           const cleanedData = cleanData(values);
 
@@ -77,6 +105,12 @@ const WorldBankIndicatorDetail = (props) => {
               indicator,
               data: cleanedData,
             }),
+          );
+        })
+        .catch((error) => {
+          console.error(
+            `Failed to fetch data for ${countryCode}/${indicator}:`,
+            error,
           );
         });
     });
