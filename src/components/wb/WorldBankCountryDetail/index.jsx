@@ -7,6 +7,7 @@ import { Box, Card, CardContent, CardHeader, Typography } from "@mui/material";
 
 import { GlossaryDT } from "@fengxia41103/storybook";
 
+import GoogleDescriptionFetcher from "@Components/common/GoogleDescriptionFetcher";
 import WorldBankGraph from "@Components/wb/WorldBankGraph";
 
 const DEFAULT_INDICATORS = [
@@ -133,6 +134,29 @@ const DEFAULT_INDICATORS = [
   },
 ];
 
+const IndicatorCard = ({ indicator, indicatorDetail }) => {
+  const { name, description = "" } = indicatorDetail;
+
+  return (
+    <Card key={indicator}>
+      <CardHeader
+        title={
+          <Box sx={{ width: "100vw" }}>
+            <GoogleDescriptionFetcher term={name} description={description}>
+              {(finalDescription) => (
+                <GlossaryDT term={name} description={finalDescription} />
+              )}
+            </GoogleDescriptionFetcher>
+          </Box>
+        }
+      />
+      <CardContent>
+        <WorldBankGraph {...{ indicator }} />
+      </CardContent>
+    </Card>
+  );
+};
+
 const WorldBankCountryDetail = () => {
   const { countryCode = "USA" } = useParams();
   const indicators = useSelector((state) => state.wb.indicators);
@@ -141,23 +165,16 @@ const WorldBankCountryDetail = () => {
 
   const graphs = DEFAULT_INDICATORS.map((x) => {
     const { indicator } = x;
-
     const [indicatorDetail] = indicators.filter((i) => i.id === indicator);
 
-    // TODO: true when we give it an invalid indicator
     if (isUndefined(indicatorDetail)) return null;
 
-    const { name, description = "" } = indicatorDetail;
-
     return (
-      <Card key={indicator}>
-        <CardHeader
-          title={<GlossaryDT term={name} description={description} />}
-        />
-        <CardContent>
-          <WorldBankGraph {...{ indicator }} />
-        </CardContent>
-      </Card>
+      <IndicatorCard
+        key={indicator}
+        indicator={indicator}
+        indicatorDetail={indicatorDetail}
+      />
     );
   });
 
