@@ -6,21 +6,16 @@ import {
   Box,
   FormControl,
   FormControlLabel,
-  FormLabel,
-  Grid,
   Radio,
   RadioGroup,
   Stack,
   Typography,
 } from "@mui/material";
 
-import {
-  ChipListWithClickToggle,
-  CountTable,
-  DropdownMenu,
-  SearchTextInput,
-} from "@fengxia41103/storybook";
+import { CountTable, SearchTextInput } from "@fengxia41103/storybook";
 
+import FilterDrawer from "@Components/common/FilterDrawer";
+import WorldBankActiveCountryList from "@Components/wb/WorldBankActiveCountryList";
 import WorldBankIndicatorFilterKeywordList from "@Components/wb/WorldBankIndicatorFilterKeywordList";
 
 import {
@@ -46,19 +41,22 @@ const WorldBankIndicatorList = () => {
   };
 
   const menu = (
-    <FormControl component="fieldset">
-      <FormLabel component="legend">Group By</FormLabel>
-      <RadioGroup
-        aria-label="Group By"
-        name="group_by"
-        value={group}
-        onChange={group_by_change}
-        row
-      >
-        <FormControlLabel value="source" control={<Radio />} label="Source" />
-        <FormControlLabel value="topic" control={<Radio />} label="Topics" />
-      </RadioGroup>
-    </FormControl>
+    <Box>
+      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+        Group By
+      </Typography>
+      <FormControl component="fieldset">
+        <RadioGroup
+          aria-label="Group By"
+          name="group_by"
+          value={group}
+          onChange={group_by_change}
+        >
+          <FormControlLabel value="source" control={<Radio />} label="Source" />
+          <FormControlLabel value="topic" control={<Radio />} label="Topics" />
+        </RadioGroup>
+      </FormControl>
+    </Box>
   );
 
   const indicators = useSelector((state) => state.wb.indicators);
@@ -77,9 +75,17 @@ const WorldBankIndicatorList = () => {
   };
 
   return (
-    <Box>
-      <WorldBankIndicatorFilterKeywordList />
-
+    <FilterDrawer
+      filterContent={
+        <>
+          <WorldBankActiveCountryList />
+          <Box mt={3}>
+            <WorldBankIndicatorFilterKeywordList />
+          </Box>
+          <Box mt={3}>{menu}</Box>
+        </>
+      }
+    >
       <SearchTextInput
         debounceTimeout={600}
         title="Filter by indicator names"
@@ -95,8 +101,6 @@ const WorldBankIndicatorList = () => {
         <Typography variant="h3">indicators</Typography>
       </Stack>
 
-      <DropdownMenu content={menu} />
-
       <CountTable
         data={filteredIndicators}
         count_by_lambda={getGroupBy}
@@ -104,7 +108,7 @@ const WorldBankIndicatorList = () => {
         // MUST: appending a trailing "s"!
         link_to_base={`/${group}s`}
       />
-    </Box>
+    </FilterDrawer>
   );
 };
 
