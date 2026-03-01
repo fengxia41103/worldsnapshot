@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { Outlet } from "react-router-dom";
 
 import { Box, Grid } from "@mui/material";
@@ -11,6 +12,23 @@ const MainLayout = (props) => {
   const { sideNavs } = props;
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
   const [isDesktopNavOpen, setDesktopNavOpen] = useState(true);
+
+  const activeData = useSelector((state) => state.wb.activeData);
+
+  // Calculate dashboard count
+  const dashboardCount = useMemo(() => {
+    const uniqueIndicators = new Set(activeData.map((d) => d.indicator));
+    return uniqueIndicators.size;
+  }, [activeData]);
+
+  // Add badge to dashboard nav item
+  const navItems = useMemo(
+    () =>
+      sideNavs.map((item) =>
+        item.href === "/dashboard" ? { ...item, badge: dashboardCount } : item,
+      ),
+    [sideNavs, dashboardCount],
+  );
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
@@ -27,7 +45,7 @@ const MainLayout = (props) => {
                 onMobileClose={() => setMobileNavOpen(false)}
                 openMobile={isMobileNavOpen}
                 openDesktop={isDesktopNavOpen}
-                items={sideNavs}
+                items={navItems}
               />
             </Grid>
           )}
