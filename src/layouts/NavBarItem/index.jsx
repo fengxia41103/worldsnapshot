@@ -3,6 +3,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 
 import {
+  Badge,
   ListItem,
   ListItemButton,
   ListItemIcon,
@@ -10,7 +11,7 @@ import {
 } from "@mui/material";
 
 const NavBarItem = (props) => {
-  const { href, icon, title } = props;
+  const { href, icon, title, badge } = props;
 
   return (
     <ListItem disablePadding sx={{ mb: 0.5 }}>
@@ -25,6 +26,12 @@ const NavBarItem = (props) => {
             "& .MuiListItemIcon-root": {
               color: "primary.contrastText",
             },
+            "&:hover": {
+              color: "common.black",
+              "& .MuiListItemIcon-root": {
+                color: "common.black",
+              },
+            },
           },
           "&:hover": {
             backgroundColor: "action.hover",
@@ -33,6 +40,9 @@ const NavBarItem = (props) => {
       >
         <ListItemIcon sx={{ minWidth: 40 }}>{icon}</ListItemIcon>
         <ListItemText primary={title} />
+        {badge !== undefined && badge !== null && (
+          <Badge badgeContent={badge} color="primary" />
+        )}
       </ListItemButton>
     </ListItem>
   );
@@ -42,6 +52,7 @@ NavBarItem.propTypes = {
   href: PropTypes.string,
   icon: PropTypes.node,
   title: PropTypes.string,
+  badge: PropTypes.number,
 };
 
 export default NavBarItem;

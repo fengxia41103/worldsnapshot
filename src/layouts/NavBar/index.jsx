@@ -47,6 +47,7 @@ const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
               href={item.href}
               title={item.title}
               icon={item.icon}
+              badge={item.badge}
             />
           ))}
         </List>
