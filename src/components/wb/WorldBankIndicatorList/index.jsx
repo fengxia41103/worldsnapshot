@@ -87,6 +87,14 @@ const WorldBankIndicatorList = () => {
         searchChangeHandler={search_filter_change}
       />
 
+      <Stack direction="row" spacing={2} alignItems="center" mb={2}>
+        <Typography variant="h3">Total:</Typography>
+        <Typography variant="h2" color="primary">
+          {indicators.length}
+        </Typography>
+        <Typography variant="h3">indicators</Typography>
+      </Stack>
+
       <DropdownMenu content={menu} />
 
       <CountTable
@@ -96,9 +104,6 @@ const WorldBankIndicatorList = () => {
         // MUST: appending a trailing "s"!
         link_to_base={`/${group}s`}
       />
-      <Typography variant="h1">
-        Total: {indicators.length} indicators
-      </Typography>
     </Box>
   );
 };

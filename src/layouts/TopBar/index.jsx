@@ -1,50 +1,68 @@
-import clsx from "clsx";
 import PropTypes from "prop-types";
 import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import MenuIcon from "@mui/icons-material/Menu";
-import { AppBar, Box, Hidden, IconButton, Toolbar } from "@mui/material";
-import { Button, Stack } from "@mui/material";
-import { makeStyles } from "@mui/styles";
+import MenuOpenIcon from "@mui/icons-material/MenuOpen";
+import {
+  AppBar,
+  Box,
+  IconButton,
+  Toolbar,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 
-import { DropdownMenu, Logo } from "@fengxia41103/storybook";
+import { Logo } from "@fengxia41103/storybook";
 
-const myStyles = makeStyles(() => ({
-  root: {},
-  avatar: {
-    width: 60,
-    height: 60,
-  },
-}));
-
-const TopBar = ({ className, onMobileNavOpen, ...rest }) => {
-  const classes = myStyles();
-
-  const actions = <Stack alignItems="flex-start"></Stack>;
+const TopBar = ({ onMobileNavOpen, onDesktopNavToggle, isNavOpen }) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
 
   return (
-    <AppBar className={clsx(classes.root, className)} elevation={0} {...rest}>
+    <AppBar
+      position="fixed"
+      sx={{
+        zIndex: (theme) => theme.zIndex.drawer + 1,
+        boxShadow: 1,
+      }}
+    >
       <Toolbar>
-        <RouterLink to="/">
+        {!isMobile && (
+          <IconButton
+            color="inherit"
+            onClick={onDesktopNavToggle}
+            edge="start"
+            sx={{ mr: 2 }}
+          >
+            {isNavOpen ? <MenuOpenIcon /> : <MenuIcon />}
+          </IconButton>
+        )}
+
+        <RouterLink to="/" style={{ display: "flex", alignItems: "center" }}>
           <Logo />
         </RouterLink>
-        <Box flexGrow={1} />
-        <DropdownMenu title="Management" content={actions} />
 
-        <Hidden lgUp>
-          <IconButton color="inherit" onClick={onMobileNavOpen}>
+        <Box sx={{ flexGrow: 1 }} />
+
+        {isMobile && (
+          <IconButton color="inherit" onClick={onMobileNavOpen} edge="end">
             <MenuIcon />
           </IconButton>
-        </Hidden>
+        )}
       </Toolbar>
     </AppBar>
   );
 };
 
 TopBar.propTypes = {
-  className: PropTypes.string,
   onMobileNavOpen: PropTypes.func,
+  onDesktopNavToggle: PropTypes.func,
+  isNavOpen: PropTypes.bool,
+};
+
+TopBar.defaultProps = {
+  isNavOpen: true,
 };
 
 export default TopBar;

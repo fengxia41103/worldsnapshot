@@ -1,65 +1,63 @@
 import PropTypes from "prop-types";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 
-import { Box } from "@mui/material";
-import { makeStyles } from "@mui/styles";
+import { Box, Container } from "@mui/material";
+import { styled } from "@mui/material/styles";
 
 import NavBar from "@Layouts/NavBar";
 import TopBar from "@Layouts/TopBar";
 
-const myStyles = makeStyles((theme) => ({
-  root: {
-    backgroundColor: theme.palette.background.dark,
-    display: "flex",
-    height: "100%",
-    overflow: "hidden",
-    width: "100%",
-    paddingBottom: theme.spacing(3),
-    paddingTop: theme.spacing(3),
+const DRAWER_WIDTH = 280;
+
+const Main = styled("main", {
+  shouldForwardProp: (prop) => prop !== "open",
+})(({ theme, open }) => ({
+  flexGrow: 1,
+  padding: theme.spacing(3),
+  transition: theme.transitions.create("margin", {
+    easing: theme.transitions.easing.sharp,
+    duration: theme.transitions.duration.leavingScreen,
+  }),
+  marginLeft: 0,
+  [theme.breakpoints.up("lg")]: {
+    marginLeft: open ? DRAWER_WIDTH : 0,
   },
-  wrapper: {
-    display: "flex",
-    flex: "1 1 auto",
-    overflow: "hidden",
-    paddingTop: 64,
-    [theme.breakpoints.up("lg")]: {
-      paddingLeft: 256,
-    },
-  },
-  contentContainer: {
-    display: "flex",
-    flex: "1 1 auto",
-    overflow: "hidden",
-  },
-  content: {
-    flex: "1 1 auto",
-    height: "100%",
-    overflow: "auto",
-  },
+}));
+
+const DrawerHeader = styled("div")(({ theme }) => ({
+  display: "flex",
+  alignItems: "center",
+  padding: theme.spacing(0, 1),
+  ...theme.mixins.toolbar,
+  justifyContent: "flex-end",
 }));
 
 const MainLayout = (props) => {
   const { sideNavs } = props;
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
-
-  const classes = myStyles();
+  const [isDesktopNavOpen, setDesktopNavOpen] = useState(true);
 
   return (
-    <Box className={classes.root}>
-      <TopBar onMobileNavOpen={() => setMobileNavOpen(true)} />
+    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+      <TopBar
+        onMobileNavOpen={() => setMobileNavOpen(true)}
+        onDesktopNavToggle={() => setDesktopNavOpen(!isDesktopNavOpen)}
+        isNavOpen={isDesktopNavOpen}
+      />
       <NavBar
         onMobileClose={() => setMobileNavOpen(false)}
         openMobile={isMobileNavOpen}
+        openDesktop={isDesktopNavOpen}
         items={sideNavs}
+        drawerWidth={DRAWER_WIDTH}
       />
-      <Box className={classes.wrapper}>
-        <Box className={classes.contentContainer}>
-          <Box className={classes.content}>
-            <Outlet />
-          </Box>
-        </Box>
-      </Box>
+      <Main open={isDesktopNavOpen}>
+        <DrawerHeader />
+        <Container maxWidth="xl">
+          <Outlet />
+        </Container>
+      </Main>
     </Box>
   );
 };
