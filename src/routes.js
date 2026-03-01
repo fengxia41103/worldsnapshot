@@ -16,6 +16,7 @@ import MainLayout from "@Layouts/MainLayout";
 
 import Dashboard from "@Views/Dashboard";
 import Home from "@Views/Home";
+import IndicatorDetailPage from "@Views/IndicatorDetailPage";
 import SearchResults from "@Views/SearchResults";
 
 const navbar_items = [
@@ -56,6 +57,7 @@ const routes = [
       { path: "browse/countries", element: <WorldBankCountryList /> },
 
       // Detail routes
+      { path: "indicator/:id", element: <IndicatorDetailPage /> },
       { path: "sources/:source", element: <WorldBankIndicatorListBySource /> },
       { path: "topics/:topic", element: <WorldBankIndicatorListByTopic /> },
       { path: "country/:countryCode", element: <WorldBankCountryDetail /> },

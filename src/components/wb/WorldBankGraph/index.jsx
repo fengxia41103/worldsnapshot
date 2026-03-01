@@ -108,11 +108,25 @@ const WorldBankGraph = (props) => {
     );
   }
 
-  const categories = firstSetData.map((x) => x.year);
+  // Filter out years where all countries have no data (null or 0)
+  const yearsWithData = firstSetData
+    .map((item, index) => {
+      const hasData = indicatorData.some((countryData) => {
+        const value = countryData.data[index]?.value;
+        return value !== null && value !== 0;
+      });
+      return hasData ? item.year : null;
+    })
+    .filter((year) => year !== null);
+
+  // Filter data to only include years with data
+  const categories = yearsWithData;
 
   const chartData = indicatorData.map((x) => ({
     name: x.countryCode,
-    data: x.data.map((x) => x.value),
+    data: x.data
+      .filter((item) => yearsWithData.includes(item.year))
+      .map((item) => item.value),
   }));
 
   // Render graphs

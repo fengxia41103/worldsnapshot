@@ -26,23 +26,62 @@ const SearchResults = () => {
   const countries = useSelector((state) => state.wb.countries);
   const indicators = useSelector((state) => state.wb.indicators);
 
+  // Parse search term into tokens
+  const searchTokens = searchTerm
+    .toLowerCase()
+    .split(/[\s,]+/) // Split by whitespace and comma
+    .filter((token) => token.length > 0);
+
   const filteredCountries =
     filter === "all" || filter === "countries"
-      ? countries.filter(
-          (c) =>
-            c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            c.id.toLowerCase().includes(searchTerm.toLowerCase()),
-        )
+      ? countries.filter((c) => {
+          const searchLower = searchTerm.toLowerCase();
+          const nameLower = c.name.toLowerCase();
+          const idLower = c.id.toLowerCase();
+
+          // Try full phrase match first
+          if (
+            nameLower.includes(searchLower) ||
+            idLower.includes(searchLower)
+          ) {
+            return true;
+          }
+
+          // If no full match and we have tokens, try token matching
+          if (searchTokens.length > 1) {
+            return searchTokens.some(
+              (token) => nameLower.includes(token) || idLower.includes(token),
+            );
+          }
+
+          return false;
+        })
       : [];
 
   const filteredIndicators =
     filter === "all" || filter === "indicators"
-      ? indicators.filter(
-          (i) =>
-            i.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (i.description &&
-              i.description.toLowerCase().includes(searchTerm.toLowerCase())),
-        )
+      ? indicators.filter((i) => {
+          const searchLower = searchTerm.toLowerCase();
+          const nameLower = i.name.toLowerCase();
+          const descLower = (i.description || "").toLowerCase();
+
+          // Try full phrase match first
+          if (
+            nameLower.includes(searchLower) ||
+            descLower.includes(searchLower)
+          ) {
+            return true;
+          }
+
+          // If no full match and we have tokens, try token matching
+          if (searchTokens.length > 1) {
+            return searchTokens.some(
+              (token) => nameLower.includes(token) || descLower.includes(token),
+            );
+          }
+
+          return false;
+        })
       : [];
 
   return (
