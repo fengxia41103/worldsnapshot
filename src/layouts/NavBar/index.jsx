@@ -3,44 +3,49 @@ import PropTypes from "prop-types";
 import React, { useContext, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-import { Box, Divider, Drawer, Hidden, List } from "@mui/material";
-import { makeStyles } from "@mui/styles";
+import {
+  Box,
+  Divider,
+  Drawer,
+  List,
+  Toolbar,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 
 import GlobalContext from "@/context";
 
 import NavBarItem from "@Layouts/NavBarItem";
 
-const myStyles = makeStyles(() => ({
-  mobileDrawer: {
-    width: 256,
-  },
-  desktopDrawer: {
-    width: 256,
-    top: 64,
-    height: "calc(100% - 64px)",
-  },
-}));
-
-const NavBar = ({ onMobileClose, openMobile, items }) => {
+const NavBar = ({
+  onMobileClose,
+  openMobile,
+  openDesktop,
+  items,
+  drawerWidth,
+}) => {
   const { user: username } = useContext(GlobalContext);
-  const user = {
-    avatar: faker.image.animals(),
-    name: username,
-  };
-
-  const classes = myStyles();
   const location = useLocation();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
 
   useEffect(() => {
     if (openMobile && onMobileClose) {
       onMobileClose();
     }
-  }, [location.pathname, openMobile, onMobileClose]);
+  }, [location.pathname]);
 
   const content = (
-    <Box height="100%" display="flex" flexDirection="column">
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+      <Toolbar />
+      <Box sx={{ p: 2 }}>
+        <Typography variant="h6" color="text.secondary" gutterBottom>
+          Navigation
+        </Typography>
+      </Box>
       <Divider />
-      <Box p={2}>
+      <Box sx={{ flexGrow: 1, p: 2 }}>
         <List>
           {items.map((item) => (
             <NavBarItem
@@ -52,33 +57,43 @@ const NavBar = ({ onMobileClose, openMobile, items }) => {
           ))}
         </List>
       </Box>
-      <Box flexGrow={1} />
     </Box>
   );
 
   return (
     <>
-      <Hidden lgUp>
+      {isMobile ? (
         <Drawer
           anchor="left"
-          classes={{ paper: classes.mobileDrawer }}
           onClose={onMobileClose}
           open={openMobile}
           variant="temporary"
+          sx={{
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              boxSizing: "border-box",
+            },
+          }}
         >
           {content}
         </Drawer>
-      </Hidden>
-      <Hidden mdDown>
+      ) : (
         <Drawer
           anchor="left"
-          classes={{ paper: classes.desktopDrawer }}
-          open
+          open={openDesktop}
           variant="persistent"
+          sx={{
+            width: openDesktop ? drawerWidth : 0,
+            flexShrink: 0,
+            "& .MuiDrawer-paper": {
+              width: drawerWidth,
+              boxSizing: "border-box",
+            },
+          }}
         >
           {content}
         </Drawer>
-      </Hidden>
+      )}
     </>
   );
 };
@@ -86,6 +101,8 @@ const NavBar = ({ onMobileClose, openMobile, items }) => {
 NavBar.propTypes = {
   onMobileClose: PropTypes.func,
   openMobile: PropTypes.bool,
+  openDesktop: PropTypes.bool,
+  drawerWidth: PropTypes.number,
   items: PropTypes.arrayOf(
     PropTypes.shape({
       href: PropTypes.string,
@@ -98,6 +115,8 @@ NavBar.propTypes = {
 NavBar.defaultProps = {
   onMobileClose: () => {},
   openMobile: false,
+  openDesktop: true,
+  drawerWidth: 280,
   items: [],
 };
 

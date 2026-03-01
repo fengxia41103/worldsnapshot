@@ -2,57 +2,38 @@ import PropTypes from "prop-types";
 import React from "react";
 import { NavLink } from "react-router-dom";
 
-import { Icon, ListItem } from "@mui/material";
-import { makeStyles } from "@mui/styles";
-
-const myStyles = makeStyles((theme) => ({
-  item: {
-    display: "flex",
-    paddingTop: 0,
-    paddingBottom: 0,
-  },
-  button: {
-    color: theme.palette.text.secondary,
-    fontWeight: theme.typography.fontWeightMedium,
-    justifyContent: "flex-start",
-    letterSpacing: 0,
-    padding: "10px 8px",
-    textTransform: "none",
-    width: "100%",
-  },
-  icon: {
-    marginRight: theme.spacing(1),
-  },
-  title: {
-    marginRight: "auto",
-  },
-  active: {
-    color: theme.palette.primary.main,
-    "& $title": {
-      fontWeight: theme.typography.fontWeightMedium,
-    },
-    "& $icon": {
-      color: theme.palette.primary.main,
-    },
-  },
-}));
+import {
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+} from "@mui/material";
 
 const NavBarItem = (props) => {
   const { href, icon, title } = props;
 
-  const classes = myStyles();
-
-  const activeClassName = "underline";
-
   return (
-    <ListItem className={classes.item} disableGutters>
-      <NavLink
+    <ListItem disablePadding sx={{ mb: 0.5 }}>
+      <ListItemButton
+        component={NavLink}
         to={href}
-        className={({ isActive }) => (isActive ? activeClassName : undefined)}
+        sx={{
+          borderRadius: 1,
+          "&.active": {
+            backgroundColor: "primary.main",
+            color: "primary.contrastText",
+            "& .MuiListItemIcon-root": {
+              color: "primary.contrastText",
+            },
+          },
+          "&:hover": {
+            backgroundColor: "action.hover",
+          },
+        }}
       >
-        {icon && <Icon className={classes.icon} size="20" />}
-        <span className={classes.title}>{title}</span>
-      </NavLink>
+        <ListItemIcon sx={{ minWidth: 40 }}>{icon}</ListItemIcon>
+        <ListItemText primary={title} />
+      </ListItemButton>
     </ListItem>
   );
 };
