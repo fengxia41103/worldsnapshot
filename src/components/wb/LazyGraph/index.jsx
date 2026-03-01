@@ -15,8 +15,11 @@ const LazyGraph = ({ indicator }) => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && !hasLoaded) {
-            setIsVisible(true);
-            setHasLoaded(true);
+            // Use requestAnimationFrame to batch DOM updates
+            requestAnimationFrame(() => {
+              setIsVisible(true);
+              setHasLoaded(true);
+            });
           }
         });
       },

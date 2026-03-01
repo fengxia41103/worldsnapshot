@@ -130,6 +130,12 @@ export const wbSlice = createSlice({
     clearSelectedIndicators: (state) => {
       state.selectedIndicators = [];
     },
+
+    // reset dashboard - clear all fetched data
+    resetDashboard: (state) => {
+      state.activeData = [];
+      state.activeDataErrors = [];
+    },
   },
 });
 
@@ -175,6 +181,7 @@ export const {
   addSelectedIndicator,
   removeSelectedIndicator,
   clearSelectedIndicators,
+  resetDashboard,
 } = wbSlice.actions;
 
 export const WorldBankReducer = wbSlice.reducer;
