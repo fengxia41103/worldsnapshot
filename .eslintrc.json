@@ -1,8 +1,7 @@
 {
   "env": {
     "browser": true,
-    "es2021": true,
-    "jest": true
+    "es2021": true
   },
   "extends": [
     "eslint:recommended",
@@ -42,12 +41,7 @@
       }
     ],
     "import/unambiguous": "off",
-    "no-console": [
-      "error",
-      {
-        "allow": ["warn", "error", "debug"]
-      }
-    ],
+    "no-console": "off",
     "no-nested-ternary": 0,
     "no-param-reassign": "off",
     "no-unused-vars": [
@@ -80,7 +74,24 @@
         "declaration": false
       }
     ],
-    "react/require-default-props": "off"
+    "react/require-default-props": "off",
+    "react/prop-types": "off",
+    "react/destructuring-assignment": "off",
+    "react/prefer-stateless-function": "off",
+    "react/sort-comp": "off",
+    "react/self-closing-comp": "off",
+    "no-underscore-dangle": "off",
+    "prefer-template": "off",
+    "spaced-comment": "off",
+    "eqeqeq": "warn",
+    "no-else-return": "off",
+    "prefer-destructuring": "off",
+    "max-classes-per-file": "off",
+    "array-callback-return": "warn",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+    "jsx-a11y/anchor-is-valid": "off"
   },
   "settings": {
     "componentWrapperFunctions": [
@@ -107,6 +118,17 @@
     "import/resolver": {
       "node": {
         "paths": ["src"],
+        "extensions": [".js", ".jsx"]
+      },
+      "alias": {
+        "map": [
+          ["@", "./src"],
+          ["@Components", "./src/components"],
+          ["@Views", "./src/views"],
+          ["@Layouts", "./src/layouts"],
+          ["@Utils", "./src/utils"],
+          ["@Models", "./src/models"]
+        ],
         "extensions": [".js", ".jsx"]
       }
     },

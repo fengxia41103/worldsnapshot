@@ -37,3 +37,6 @@ sonar-project.properties
 
 # emacs
 *~
+
+# yalc
+.yalc
