@@ -146,6 +146,17 @@ export const wbSlice = createSlice({
       state.activeData = [];
       state.activeDataErrors = [];
     },
+
+    // remove all data for a specific indicator
+    removeIndicatorData: (state, action) => {
+      const { payload: indicatorId } = action;
+      state.activeData = state.activeData.filter(
+        (item) => item.indicator !== indicatorId,
+      );
+      state.activeDataErrors = state.activeDataErrors.filter(
+        (item) => item.indicator !== indicatorId,
+      );
+    },
   },
 });
 
@@ -192,6 +203,7 @@ export const {
   removeSelectedIndicator,
   clearSelectedIndicators,
   resetDashboard,
+  removeIndicatorData,
 } = wbSlice.actions;
 
 export const WorldBankReducer = wbSlice.reducer;

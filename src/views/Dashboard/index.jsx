@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import CloseFullscreenIcon from "@mui/icons-material/CloseFullscreen";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import DeleteIcon from "@mui/icons-material/Delete";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
@@ -28,7 +29,7 @@ import {
 import LazyGraph from "@Components/wb/LazyGraph";
 import WorldBankGraph from "@Components/wb/WorldBankGraph";
 
-import { resetDashboard } from "@Models/worldbank";
+import { removeIndicatorData, resetDashboard } from "@Models/worldbank";
 
 const Dashboard = () => {
   const [columns, setColumns] = useState(1); // 1, 2, or 3 columns
@@ -211,12 +212,23 @@ const Dashboard = () => {
                       >
                         {indicator.name}
                       </Typography>
-                      <IconButton
-                        size="small"
-                        onClick={() => setFullscreenIndicator(indicatorId)}
-                      >
-                        <FullscreenIcon />
-                      </IconButton>
+                      <Box>
+                        <IconButton
+                          size="small"
+                          onClick={() => setFullscreenIndicator(indicatorId)}
+                        >
+                          <FullscreenIcon />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          color="error"
+                          onClick={() =>
+                            dispatch(removeIndicatorData(indicatorId))
+                          }
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      </Box>
                     </Box>
                     {indicator.description && (
                       <Typography
