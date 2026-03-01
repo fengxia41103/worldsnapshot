@@ -24,7 +24,7 @@ import {
 } from "@Models/worldbank";
 
 const WorldBankIndicatorList = () => {
-  const [group, setGroup] = useState("source");
+  const [group, setGroup] = useState("topic");
   const [searching, setSearching] = useState("");
 
   const dispatch = useDispatch();
@@ -36,7 +36,6 @@ const WorldBankIndicatorList = () => {
   const search_filter_change = (event) => {
     const keyword = event.target.value.trim().toUpperCase();
     setSearching(keyword);
-
     dispatch(toggleIndicatorFilterKeyword(keyword));
   };
 

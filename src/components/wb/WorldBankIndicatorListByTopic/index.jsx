@@ -11,20 +11,17 @@ import WorldBankActiveCountryList from "@Components/wb/WorldBankActiveCountryLis
 import WorldBankIndicatorDetail from "@Components/wb/WorldBankIndicatorDetail";
 import WorldBankIndicatorFilterKeywordList from "@Components/wb/WorldBankIndicatorFilterKeywordList";
 
-import { selectFilteredIndicators } from "@Models/worldbank";
-
 const WorldBankIndicatorListByTopic = () => {
   // URL params
   const { topic } = useParams();
+  const decodedTopic = decodeURIComponent(topic).trim();
 
-  const filteredIndicators = useSelector((state) =>
-    selectFilteredIndicators(state),
-  );
+  const indicators = useSelector((state) => state.wb.indicators);
 
-  const myIndicators = filteredIndicators
+  const myIndicators = indicators
     // only matching the topic I want
     // MUST: topic string can have trailing whitespace! err!
-    .filter((x) => map(x.topics, (t) => t.value?.trim()).includes(topic))
+    .filter((x) => map(x.topics, (t) => t.value?.trim()).includes(decodedTopic))
 
     .map((x) => ({
       ...x,
@@ -53,7 +50,7 @@ const WorldBankIndicatorListByTopic = () => {
         <WorldBankIndicatorFilterKeywordList />
       </Stack>
 
-      <Typography variant="h1">{topic}</Typography>
+      <Typography variant="h1">{decodedTopic}</Typography>
 
       <Glossary terms={terms} />
     </Box>

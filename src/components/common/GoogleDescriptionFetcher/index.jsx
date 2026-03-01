@@ -4,15 +4,31 @@ const GoogleDescriptionFetcher = ({ term, description, children }) => {
   const [finalDescription, setFinalDescription] = useState(description);
 
   useEffect(() => {
-    if (!description) {
+    if (!description || description.trim() === "") {
+      // Try Wikipedia first, fallback to generic search
+      const searchTerm = term.replace(/\([^)]*\)/g, "").trim(); // Remove parentheses content
+
       fetch(
-        `https://www.googleapis.com/customsearch/v1?key=YOUR_API_KEY&cx=YOUR_CX&q=${encodeURIComponent(
-          term,
+        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
+          searchTerm,
         )}`,
       )
         .then((res) => res.json())
-        .then((data) => setFinalDescription(data.items?.[0]?.snippet || ""))
-        .catch(() => setFinalDescription(""));
+        .then((data) => {
+          const desc = data.extract || data.description || "";
+          if (desc) {
+            console.log(`Fetched description for "${term}":`, desc);
+            setFinalDescription(desc);
+          } else {
+            throw new Error("No Wikipedia result");
+          }
+        })
+        .catch(() => {
+          // Fallback: use a generic description based on the term
+          const genericDesc = `${term} is an economic indicator used for comparative analysis.`;
+          console.log(`Using generic description for "${term}"`);
+          setFinalDescription(genericDesc);
+        });
     }
   }, [term, description]);
 

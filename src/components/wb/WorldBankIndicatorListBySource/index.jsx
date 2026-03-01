@@ -12,17 +12,14 @@ import WorldBankActiveCountryList from "@Components/wb/WorldBankActiveCountryLis
 import WorldBankIndicatorDetail from "@Components/wb/WorldBankIndicatorDetail";
 import WorldBankIndicatorFilterKeywordList from "@Components/wb/WorldBankIndicatorFilterKeywordList";
 
-import { selectFilteredIndicators } from "@Models/worldbank";
-
 const WorldBankIndicatorListBySource = () => {
   const { source } = useParams();
+  const decodedSource = decodeURIComponent(source).trim();
 
-  const filteredIndicators = useSelector((state) =>
-    selectFilteredIndicators(state),
-  );
+  const indicators = useSelector((state) => state.wb.indicators);
 
-  const myIndicators = filteredIndicators
-    .filter((x) => x.source.value === source)
+  const myIndicators = indicators
+    .filter((x) => x.source.value === decodedSource)
     .map((x) => ({
       ...x,
       more: <WorldBankIndicatorDetail indicator={x.id} />,
@@ -49,7 +46,7 @@ const WorldBankIndicatorListBySource = () => {
         </>
       }
     >
-      <Typography variant="h1">{source}</Typography>
+      <Typography variant="h1">{decodedSource}</Typography>
       <Glossary terms={terms} />
     </FilterDrawer>
   );
