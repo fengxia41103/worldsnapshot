@@ -79,6 +79,8 @@ const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
             position: "sticky",
             top: 64,
             overflowY: "auto",
+            "&::-webkit-scrollbar": { display: "none" },
+            scrollbarWidth: "none",
           }}
         >
           {content}

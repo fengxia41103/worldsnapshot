@@ -5,24 +5,21 @@ import { useDispatch } from "react-redux";
 
 import {
   Box,
-  Chip,
   FormControl,
   FormControlLabel,
   FormLabel,
-  Grid,
   Radio,
   RadioGroup,
-  Stack,
   Typography,
 } from "@mui/material";
 
 import {
   ChipListWithClickToggle,
-  CountTable,
   DropdownMenu,
   SearchTextInput,
 } from "@fengxia41103/storybook";
 
+import FilterDrawer from "@Components/common/FilterDrawer";
 import WorldBankActiveCountryList from "@Components/wb/WorldBankActiveCountryList";
 
 import { toggleActiveCountry } from "@Models/worldbank";
@@ -98,12 +95,17 @@ const WorldBankCountryList = () => {
   });
 
   return (
-    <>
-      <Stack direction="row" alignItems="center">
-        <WorldBankActiveCountryList />
-        <DropdownMenu content={menu} />
-      </Stack>
-
+    <FilterDrawer
+      title="Selected Countries"
+      filterContent={
+        <>
+          <WorldBankActiveCountryList />
+          <Box mt={3}>
+            <DropdownMenu content={menu} />
+          </Box>
+        </>
+      }
+    >
       <SearchTextInput
         title="Filter by Country Name"
         searching={searching}
@@ -111,7 +113,7 @@ const WorldBankCountryList = () => {
       />
 
       {list}
-    </>
+    </FilterDrawer>
   );
 };
 
