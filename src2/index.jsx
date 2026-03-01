@@ -1,5 +1,4 @@
 import classNames from "classnames";
-import _ from "lodash";
 import React from "react";
 
 import AjaxContainer from "./ajax.jsx";

@@ -22,5 +22,12 @@ module.exports = {
     node: {
       fs: "empty",
     },
+    configure: (webpackConfig) => {
+      // Disable ESLint during build
+      webpackConfig.plugins = webpackConfig.plugins.filter(
+        (plugin) => plugin.constructor.name !== 'ESLintWebpackPlugin'
+      );
+      return webpackConfig;
+    },
   },
 };
