@@ -31,7 +31,13 @@ const IndicatorCard = ({ indicator }) => {
           boxShadow: 4,
         },
       }}
-      onClick={() => navigate(`/topics/${encodeURIComponent(topicValue)}`)}
+      onClick={() => {
+        if (topicValue) {
+          navigate(`/topics/${encodeURIComponent(topicValue)}`);
+        } else {
+          navigate(`/indicator/${indicator.id}`);
+        }
+      }}
     >
       <Box sx={{ display: "flex", alignItems: "flex-start", mb: 2 }}>
         <TrendingUpIcon sx={{ mr: 2, color: "primary.main", fontSize: 32 }} />

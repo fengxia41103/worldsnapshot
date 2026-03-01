@@ -1,15 +1,17 @@
 import { isEmpty } from "lodash";
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import CloseFullscreenIcon from "@mui/icons-material/CloseFullscreen";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import ViewStreamIcon from "@mui/icons-material/ViewStream";
 import {
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
@@ -26,9 +28,13 @@ import {
 import LazyGraph from "@Components/wb/LazyGraph";
 import WorldBankGraph from "@Components/wb/WorldBankGraph";
 
+import { resetDashboard } from "@Models/worldbank";
+
 const Dashboard = () => {
   const [columns, setColumns] = useState(1); // 1, 2, or 3 columns
   const [fullscreenIndicator, setFullscreenIndicator] = useState(null);
+
+  const dispatch = useDispatch();
 
   const activeData = useSelector((state) => state.wb.activeData);
   const indicators = useSelector((state) => state.wb.indicators);
@@ -95,29 +101,44 @@ const Dashboard = () => {
           </Typography>
         </Box>
 
-        {/* Column Toggle */}
-        <ToggleButtonGroup
-          value={columns}
-          exclusive
-          onChange={(e, newValue) => newValue && setColumns(newValue)}
-          size="small"
-        >
-          <ToggleButton value={1}>
-            <Tooltip title="Single Column">
-              <ViewStreamIcon />
-            </Tooltip>
-          </ToggleButton>
-          <ToggleButton value={2}>
-            <Tooltip title="Two Columns">
-              <ViewModuleIcon />
-            </Tooltip>
-          </ToggleButton>
-          <ToggleButton value={3}>
-            <Tooltip title="Three Columns">
-              <ViewColumnIcon />
-            </Tooltip>
-          </ToggleButton>
-        </ToggleButtonGroup>
+        {/* Actions */}
+        <Box sx={{ display: "flex", gap: 2 }}>
+          {/* Reset Button */}
+          {indicatorsWithData.length > 0 && (
+            <Button
+              variant="outlined"
+              color="error"
+              startIcon={<DeleteSweepIcon />}
+              onClick={() => dispatch(resetDashboard())}
+            >
+              Reset Dashboard
+            </Button>
+          )}
+
+          {/* Column Toggle */}
+          <ToggleButtonGroup
+            value={columns}
+            exclusive
+            onChange={(e, newValue) => newValue && setColumns(newValue)}
+            size="small"
+          >
+            <ToggleButton value={1}>
+              <Tooltip title="Single Column">
+                <ViewStreamIcon />
+              </Tooltip>
+            </ToggleButton>
+            <ToggleButton value={2}>
+              <Tooltip title="Two Columns">
+                <ViewModuleIcon />
+              </Tooltip>
+            </ToggleButton>
+            <ToggleButton value={3}>
+              <Tooltip title="Three Columns">
+                <ViewColumnIcon />
+              </Tooltip>
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
       </Box>
 
       {/* Active Countries */}
