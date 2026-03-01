@@ -50,10 +50,14 @@ export const wbSlice = createSlice({
     setActiveData: (state, action) => {
       const { countryCode, indicator, data } = action.payload;
 
-      const { activeData } = state;
+      // Remove existing entry for this country+indicator combo to prevent duplicates
+      const filteredData = state.activeData.filter(
+        (item) =>
+          !(item.countryCode === countryCode && item.indicator === indicator),
+      );
 
       state.activeData = [
-        ...activeData,
+        ...filteredData,
         {
           countryCode,
           indicator,
@@ -66,8 +70,14 @@ export const wbSlice = createSlice({
     setActiveDataError: (state, action) => {
       const { countryCode, indicator, error } = action.payload;
 
+      // Remove existing error for this country+indicator combo to prevent duplicates
+      const filteredErrors = state.activeDataErrors.filter(
+        (item) =>
+          !(item.countryCode === countryCode && item.indicator === indicator),
+      );
+
       state.activeDataErrors = [
-        ...state.activeDataErrors,
+        ...filteredErrors,
         {
           countryCode,
           indicator,
