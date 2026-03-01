@@ -10,9 +10,9 @@ const App = () => {
   const dispatch = useDispatch();
 
   const COUNTRIES_API =
-    "http://api.worldbank.org/v2/en/countries?format=json&per_page=1000";
+    "https://api.worldbank.org/v2/en/countries?format=json&per_page=1000";
   const INDICATORS_API =
-    "http://api.worldbank.org/v2/indicators?format=json&per_page=20000";
+    "https://api.worldbank.org/v2/indicators?format=json&per_page=20000";
 
   useEffect(() => {
     // get countries

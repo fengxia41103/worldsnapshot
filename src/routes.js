@@ -30,31 +30,6 @@ const navbar_items = [
     icon: <TrendingUpIcon />,
     title: "Countries",
   },
-  {
-    href: "/stocks",
-    icon: <BusinessIcon />,
-    title: "My Stocks",
-  },
-  {
-    href: "/sectors",
-    icon: <CompareIcon />,
-    title: "My Sectors",
-  },
-  {
-    href: "/rankings",
-    icon: <SortIcon />,
-    title: "Stock Rankings",
-  },
-  {
-    href: "/notes",
-    icon: <EventNoteIcon />,
-    title: "My Notes",
-  },
-  {
-    href: "/news",
-    icon: <AnnouncementIcon />,
-    title: "News",
-  },
 ];
 
 const routes = [

@@ -3,7 +3,7 @@ import React from "react";
 import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 
-import { Box, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 
 import { Glossary } from "@fengxia41103/storybook";
 
@@ -48,8 +48,10 @@ const WorldBankIndicatorListByTopic = () => {
 
   return (
     <Box>
-      <WorldBankActiveCountryList />
-      <WorldBankIndicatorFilterKeywordList />
+      <Stack direction="row" spacing={2}>
+        <WorldBankActiveCountryList />
+        <WorldBankIndicatorFilterKeywordList />
+      </Stack>
 
       <Typography variant="h1">{topic}</Typography>
 

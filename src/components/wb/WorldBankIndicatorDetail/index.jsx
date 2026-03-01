@@ -15,7 +15,7 @@ const WorldBankIndicatorDetail = (props) => {
 
   const getURL = (countryCode) => {
     // Build DHS API url
-    const baseUrl = "http://api.worldbank.org/v2/en/countries/";
+    const baseUrl = "https://api.worldbank.org/v2/en/countries/";
     const query = `?date=${start}:${end}&format=json&per_page=1000`;
 
     return `${baseUrl}${countryCode}/indicators/${encodeURI(
@@ -80,7 +80,7 @@ const WorldBankIndicatorDetail = (props) => {
           );
         });
     });
-  }, [activeCountries]);
+  }, [activeCountries, indicator, dispatch]);
 
   return <WorldBankGraph {...{ indicator }} />;
 };
