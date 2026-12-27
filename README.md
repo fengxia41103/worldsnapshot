@@ -51,7 +51,9 @@ In Docker, prefix with `docker compose run --rm web`, for example
 | `/search` | Search countries and indicators |
 | `/browse/countries`, `/country/:countryCode` | Country list and detail |
 | `/browse/indicators`, `/indicator/:id` | Indicator list and detail |
+| `/browse/topics`, `/browse/sources` | All topics and sources with indicator counts |
 | `/sources/:source`, `/topics/:topic` | Indicators by source or topic |
+| `/about` | Data source, license, privacy |
 
 ## Repo layout
 

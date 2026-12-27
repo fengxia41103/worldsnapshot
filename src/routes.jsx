@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import HomeIcon from "@mui/icons-material/Home";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ListAltIcon from "@mui/icons-material/ListAlt";
 import PublicIcon from "@mui/icons-material/Public";
 import SearchIcon from "@mui/icons-material/Search";
@@ -35,6 +36,8 @@ const WorldBankIndicatorList = lazyWithReload(
 const WorldBankIndicatorListBySource = lazyWithReload(
   () => import("@Components/wb/WorldBankIndicatorListBySource"),
 );
+const GroupIndex = lazyWithReload(() => import("@Components/wb/GroupIndex"));
+const About = lazyWithReload(() => import("@Views/About"));
 const WorldBankIndicatorListByTopic = lazyWithReload(
   () => import("@Components/wb/WorldBankIndicatorListByTopic"),
 );
@@ -69,6 +72,7 @@ const navbar_items = [
     title: "All indicators",
   },
   { href: "/browse/countries", icon: <PublicIcon />, title: "Countries" },
+  { href: "/about", icon: <InfoOutlinedIcon />, title: "About" },
 ];
 
 const routes = [
@@ -89,6 +93,9 @@ const routes = [
       // Browse routes
       { path: "browse/indicators", element: <WorldBankIndicatorList /> },
       { path: "browse/countries", element: <WorldBankCountryList /> },
+      { path: "browse/topics", element: <GroupIndex kind="topics" /> },
+      { path: "browse/sources", element: <GroupIndex kind="sources" /> },
+      { path: "about", element: <About /> },
 
       // Detail routes
       { path: "indicator/:id", element: <IndicatorDetailPage /> },

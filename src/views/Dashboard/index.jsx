@@ -15,6 +15,8 @@ import {
   Typography,
 } from "@mui/material";
 
+import { HERO_GRADIENT } from "@/theme/brand";
+
 import ExpandableGridItem from "@Components/ui/ExpandableGridItem";
 import CountryPicker from "@Components/wb/CountryPicker";
 import IndicatorChartCard from "@Components/wb/IndicatorChartCard";
@@ -86,8 +88,7 @@ const Dashboard = () => {
           p: { xs: 3, md: 4 },
           mb: 3,
           color: "common.white",
-          background:
-            "linear-gradient(135deg, #21005D 0%, #6750A4 60%, #7D5260 100%)",
+          background: HERO_GRADIENT,
         }}
       >
         <Typography variant="h3" sx={{ fontWeight: 700 }}>

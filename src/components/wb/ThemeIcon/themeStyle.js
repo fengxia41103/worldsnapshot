@@ -10,7 +10,7 @@ import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 
 // Icon and accent color per catalog theme (src/models/catalog.js).
 export const THEME_STYLE = {
-  snapshot: { Icon: TravelExploreIcon, color: "#6750A4" },
+  snapshot: { Icon: TravelExploreIcon, color: "#2E5266" },
   economy: { Icon: AutoGraphIcon, color: "#1f77b4" },
   people: { Icon: GroupsIcon, color: "#ff7f0e" },
   health: { Icon: FavoriteIcon, color: "#d62728" },
@@ -18,5 +18,5 @@ export const THEME_STYLE = {
   environment: { Icon: ForestIcon, color: "#2ca02c" },
   technology: { Icon: DevicesIcon, color: "#17becf" },
   map: { Icon: PublicIcon, color: "#0b6e4f" },
-  mine: { Icon: PushPinIcon, color: "#625B71" },
+  mine: { Icon: PushPinIcon, color: "#A88419" },
 };

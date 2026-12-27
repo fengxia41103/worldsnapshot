@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
@@ -19,10 +19,18 @@ import {
   Typography,
 } from "@mui/material";
 
+import { HERO_GRADIENT } from "@/theme/brand";
+
 import ThemeIcon from "@Components/wb/ThemeIcon";
 import { THEME_STYLE } from "@Components/wb/ThemeIcon/themeStyle";
 
-import { POPULAR_INDICATORS, SNAPSHOT, THEMES } from "@Models/catalog";
+import {
+  DEFAULT_COUNTRIES,
+  POPULAR_INDICATORS,
+  SNAPSHOT,
+  THEMES,
+} from "@Models/catalog";
+import { clearRecent } from "@Models/worldbank";
 
 const Stat = ({ value, label, onClick }) => (
   <Box onClick={onClick} sx={{ cursor: "pointer", textAlign: "center", px: 3 }}>
@@ -33,16 +41,65 @@ const Stat = ({ value, label, onClick }) => (
   </Box>
 );
 
+/** A row of link chips under a small heading. Hidden when empty. */
+const ChipRow = ({ title, items, action }) =>
+  items.length === 0 ? null : (
+    <Box sx={{ mb: 3 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+        <Typography variant="h6" component="h3" sx={{ fontWeight: 600 }}>
+          {title}
+        </Typography>
+        {action}
+      </Box>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+        {items.map((item) => (
+          <Chip
+            key={item.to}
+            label={item.label}
+            variant="outlined"
+            color="primary"
+            onClick={item.onClick}
+          />
+        ))}
+      </Box>
+    </Box>
+  );
+
 const Home = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const countries = useSelector((state) => state.wb.countries);
+  const recentCountries = useSelector((state) => state.wb.recentCountries);
+  const recentIndicators = useSelector((state) => state.wb.recentIndicators);
   const [query, setQuery] = useState("");
   const countryTotal = useSelector((state) => state.wb.countryTotal);
   const indicatorTotal = useSelector((state) => state.wb.indicatorTotal);
   const indicators = useSelector((state) => state.wb.indicators);
 
-  const popular = POPULAR_INDICATORS.map((id) =>
-    indicators.find((i) => i.id === id),
-  ).filter(Boolean);
+  // Chips for ids the reference lists know; unknown ids are skipped.
+  const countryChips = (ids) =>
+    ids
+      .map((id) => countries.find((c) => c.id === id))
+      .filter(Boolean)
+      .map((c) => ({
+        to: `/country/${c.id}`,
+        label: c.name,
+        onClick: () => navigate(`/country/${c.id}`),
+      }));
+  const indicatorChips = (ids) =>
+    ids
+      .map((id) => indicators.find((i) => i.id === id))
+      .filter(Boolean)
+      .map((i) => ({
+        to: `/indicator/${i.id}`,
+        label: i.name,
+        onClick: () => navigate(`/indicator/${i.id}`),
+      }));
+
+  const recent = [
+    ...countryChips(recentCountries),
+    ...indicatorChips(recentIndicators),
+  ];
 
   const submit = (e) => {
     e.preventDefault();
@@ -58,8 +115,7 @@ const Home = () => {
         elevation={0}
         sx={{
           color: "common.white",
-          background:
-            "linear-gradient(135deg, #21005D 0%, #6750A4 60%, #7D5260 100%)",
+          background: HERO_GRADIENT,
           py: { xs: 6, md: 10 },
           px: 2,
           mb: 6,
@@ -109,10 +165,10 @@ const Home = () => {
             onClick={() => navigate("/dashboard")}
             sx={{
               mb: 4,
-              bgcolor: "common.white",
-              color: "primary.dark",
+              bgcolor: "accent.main",
+              color: "accent.contrastText",
               fontWeight: 700,
-              "&:hover": { bgcolor: "primary.light" },
+              "&:hover": { bgcolor: "accent.light" },
             }}
           >
             Open the dashboard
@@ -191,21 +247,26 @@ const Home = () => {
           ))}
         </Grid>
 
-        {/* Popular indicators */}
         <Typography variant="h4" sx={{ fontWeight: 700, mb: 2 }}>
-          Popular indicators
+          Jump back in
         </Typography>
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-          {popular.map((i) => (
-            <Chip
-              key={i.id}
-              label={i.name}
-              variant="outlined"
-              color="primary"
-              onClick={() => navigate(`/indicator/${i.id}`)}
-            />
-          ))}
-        </Box>
+        <ChipRow
+          title="Recently viewed"
+          items={recent}
+          action={
+            <Button size="small" onClick={() => dispatch(clearRecent())}>
+              Clear
+            </Button>
+          }
+        />
+        <ChipRow
+          title="Popular countries"
+          items={countryChips(DEFAULT_COUNTRIES)}
+        />
+        <ChipRow
+          title="Popular indicators"
+          items={indicatorChips(POPULAR_INDICATORS)}
+        />
       </Container>
     </Box>
   );

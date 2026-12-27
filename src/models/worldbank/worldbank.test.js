@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { DEFAULT_COUNTRIES, MAX_COUNTRIES } from "@Models/catalog";
 import {
+  addRecentCountry,
+  addRecentIndicator,
+  clearRecent,
+  MAX_RECENT,
   WorldBankReducer as reducer,
   selectRealCountryIds,
   setActiveCountries,
@@ -58,5 +62,38 @@ describe("selectRealCountryIds", () => {
       ],
     };
     expect([...selectRealCountryIds({ wb })]).toEqual(["USA"]);
+  });
+});
+
+describe("recently viewed", () => {
+  it("keeps the latest first, without duplicates, capped", () => {
+    let s = reducer(undefined, { type: "init" });
+    s = reducer(s, addRecentCountry("USA"));
+    s = reducer(s, addRecentCountry("JPN"));
+    s = reducer(s, addRecentCountry("USA"));
+    expect(s.recentCountries).toEqual(["USA", "JPN"]);
+
+    for (let i = 0; i < MAX_RECENT + 3; i += 1) {
+      s = reducer(s, addRecentIndicator(`ID.${i}`));
+    }
+    expect(s.recentIndicators).toHaveLength(MAX_RECENT);
+    expect(s.recentIndicators[0]).toBe(`ID.${MAX_RECENT + 2}`);
+  });
+
+  it("keeps the same array when the first item is revisited", () => {
+    let s = reducer(undefined, addRecentCountry("USA"));
+    const before = s.recentCountries;
+    s = reducer(s, addRecentCountry("USA"));
+    expect(s.recentCountries).toBe(before);
+  });
+
+  it("ignores blanks and clears both lists", () => {
+    let s = reducer(undefined, addRecentCountry("  "));
+    expect(s.recentCountries).toEqual([]);
+    s = reducer(s, addRecentCountry("USA"));
+    s = reducer(s, addRecentIndicator("SP.POP.TOTL"));
+    s = reducer(s, clearRecent());
+    expect(s.recentCountries).toEqual([]);
+    expect(s.recentIndicators).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { BRAND } from "@/theme/brand";
 import { formatValue } from "@/utils/format";
 
 /** Linear scale, unless every value is positive and they span more than two orders of magnitude. */
@@ -26,8 +27,8 @@ export const buildMapOptions = ({
   },
   colorAxis: {
     type: colorAxisType(data.map((d) => d.value)),
-    minColor: "#EADDFF",
-    maxColor: "#21005D",
+    minColor: BRAND.mist,
+    maxColor: BRAND.navy,
     labels: {
       formatter() {
         return formatValue(this.value);
@@ -49,10 +50,10 @@ export const buildMapOptions = ({
       name,
       joinBy: ["iso-a3", "code"],
       data: data.map((d) => ({ code: d.code, value: d.value, year: d.year })),
-      nullColor: "#ECE6F0",
+      nullColor: "#EEEEEE",
       borderColor: "#ffffff",
       borderWidth: 0.5,
-      states: { hover: { color: "#FFB000" } },
+      states: { hover: { color: BRAND.gold } },
       cursor: onSelect ? "pointer" : undefined,
       point: {
         events: {

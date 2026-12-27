@@ -3,6 +3,14 @@ import { uniq } from "lodash";
 
 import { DEFAULT_COUNTRIES, MAX_COUNTRIES } from "@Models/catalog";
 
+export const MAX_RECENT = 8;
+
+// Moves `id` to the front of `list`, without duplicates, capped at MAX_RECENT.
+const pushRecent = (list, id) =>
+  typeof id === "string" && id.trim()
+    ? [id, ...list.filter((x) => x !== id)].slice(0, MAX_RECENT)
+    : list;
+
 // World Bank reference data and the user's selections. Chart data is not kept here; it lives in
 // the request cache (src/models/worldbank/requestCache.js).
 export const wbSlice = createSlice({
@@ -26,6 +34,10 @@ export const wbSlice = createSlice({
       "SP.POP.TOTL", // Population, total
       "NY.GDP.PCAP.CD", // GDP per capita (current US$)
     ],
+
+    // pages the user opened, most recent first (ids, at most MAX_RECENT each)
+    recentCountries: [],
+    recentIndicators: [],
   },
   reducers: {
     // save countries from worldbank API
@@ -83,6 +95,25 @@ export const wbSlice = createSlice({
       }
     },
 
+    // remember a visited country or indicator page
+    addRecentCountry: (state, action) => {
+      const next = pushRecent(state.recentCountries, action.payload);
+      // keep the same array when nothing moved, so the store does not save again
+      if (next.join() !== state.recentCountries.join()) {
+        state.recentCountries = next;
+      }
+    },
+    addRecentIndicator: (state, action) => {
+      const next = pushRecent(state.recentIndicators, action.payload);
+      if (next.join() !== state.recentIndicators.join()) {
+        state.recentIndicators = next;
+      }
+    },
+    clearRecent: (state) => {
+      state.recentCountries = [];
+      state.recentIndicators = [];
+    },
+
     // remove indicator from selected list
     removeSelectedIndicator: (state, action) => {
       const { payload: indicatorId } = action;
@@ -114,6 +145,9 @@ export const {
   setReferenceError,
   addSelectedIndicator,
   removeSelectedIndicator,
+  addRecentCountry,
+  addRecentIndicator,
+  clearRecent,
 } = wbSlice.actions;
 
 export const WorldBankReducer = wbSlice.reducer;
