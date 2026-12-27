@@ -1,13 +1,10 @@
 import { BRAND } from "@/theme/brand";
 import { formatValue } from "@/utils/format";
 
-/** Linear scale, unless every value is positive and they span more than two orders of magnitude. */
-export const colorAxisType = (values) => {
-  if (values.length === 0) return "linear";
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  return min > 0 && max / min > 100 ? "logarithmic" : "linear";
-};
+import { axisScale } from "@Models/analysis/stats";
+
+// Same rule as the scatter axes.
+export const colorAxisType = axisScale;
 
 /** Highcharts Maps options. Pure, so it can be unit tested. */
 export const buildMapOptions = ({

@@ -60,6 +60,12 @@ const navbar_items = [
     nested: true,
   },
   {
+    href: "/dashboard?theme=scatter",
+    icon: <ThemeIcon theme="scatter" fontSize="small" />,
+    title: "Relationships",
+    nested: true,
+  },
+  {
     href: "/dashboard?theme=mine",
     icon: <ThemeIcon theme="mine" fontSize="small" />,
     title: "My indicators",

@@ -5,6 +5,7 @@ import ForestIcon from "@mui/icons-material/Forest";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PublicIcon from "@mui/icons-material/Public";
 import PushPinIcon from "@mui/icons-material/PushPin";
+import ScatterPlotIcon from "@mui/icons-material/ScatterPlot";
 import SchoolIcon from "@mui/icons-material/School";
 import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 
@@ -18,5 +19,6 @@ export const THEME_STYLE = {
   environment: { Icon: ForestIcon, color: "#2ca02c" },
   technology: { Icon: DevicesIcon, color: "#17becf" },
   map: { Icon: PublicIcon, color: "#0b6e4f" },
+  scatter: { Icon: ScatterPlotIcon, color: "#D3A625" },
   mine: { Icon: PushPinIcon, color: "#A88419" },
 };
