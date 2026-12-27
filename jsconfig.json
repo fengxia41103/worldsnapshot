@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["src/*"],
+      "@Components/*": ["src/components/*"],
+      "@Views/*": ["src/views/*"],
+      "@Layouts/*": ["src/layouts/*"],
+      "@Models/*": ["src/models/*"]
+    }
+  },
+  "include": ["src"]
+}

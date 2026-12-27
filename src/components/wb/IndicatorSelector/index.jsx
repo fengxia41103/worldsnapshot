@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 
 import { addSelectedIndicator } from "@Models/worldbank";
+import { searchIndicators } from "@Models/worldbank/search";
 
 const IndicatorSelector = () => {
   const [open, setOpen] = useState(false);
@@ -32,12 +33,8 @@ const IndicatorSelector = () => {
     (state) => state.wb.selectedIndicators,
   );
 
-  const filteredIndicators = indicators
-    .filter(
-      (i) =>
-        i.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
-        !selectedIndicators.includes(i.id),
-    )
+  const filteredIndicators = searchIndicators(indicators, searchTerm)
+    .filter((i) => !selectedIndicators.includes(i.id))
     .slice(0, 20);
 
   const handleAdd = (indicatorId) => {
@@ -83,12 +80,14 @@ const IndicatorSelector = () => {
             placeholder="Search indicators..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon />
+                  </InputAdornment>
+                ),
+              },
             }}
             sx={{ mb: 2 }}
           />
@@ -104,11 +103,9 @@ const IndicatorSelector = () => {
                   <ListItemButton onClick={() => handleAdd(indicator.id)}>
                     <ListItemText
                       primary={indicator.name}
-                      secondary={
-                        indicator.description
-                          ? indicator.description.substring(0, 100) + "..."
-                          : ""
-                      }
+                      secondary={`${indicator.source?.value || ""} · ${
+                        indicator.id
+                      }`}
                     />
                   </ListItemButton>
                 </ListItem>

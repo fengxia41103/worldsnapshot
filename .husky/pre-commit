@@ -1,4 +1,6 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
 npx lint-staged
+
+# Docs check only when docs-related files are staged.
+if git diff --cached --name-only | grep -Eq '^(docs/|AGENTS\.md$|ARCHITECTURE\.md$|CODE_CONDUCT\.md$|scripts/check_docs\.py$|\.aiexclude$)'; then
+  python3 scripts/check_docs.py
+fi

@@ -16,7 +16,12 @@ import {
   useTheme,
 } from "@mui/material";
 
-const TopBar = ({ onMobileNavOpen, onDesktopNavToggle, isNavOpen }) => {
+const TopBar = ({
+  onMobileNavOpen,
+  onDesktopNavToggle,
+  onSearchOpen,
+  isNavOpen = true,
+}) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
 
@@ -34,6 +39,8 @@ const TopBar = ({ onMobileNavOpen, onDesktopNavToggle, isNavOpen }) => {
             color="inherit"
             onClick={onDesktopNavToggle}
             edge="start"
+            aria-label={isNavOpen ? "Collapse navigation" : "Expand navigation"}
+            aria-expanded={isNavOpen}
             sx={{ mr: 2 }}
           >
             {isNavOpen ? <MenuOpenIcon /> : <MenuIcon />}
@@ -60,11 +67,24 @@ const TopBar = ({ onMobileNavOpen, onDesktopNavToggle, isNavOpen }) => {
           <Button
             color="inherit"
             startIcon={<SearchIcon />}
-            component={RouterLink}
-            to="/search"
-            sx={{ mr: 2 }}
+            onClick={onSearchOpen}
+            sx={{ mr: 2, textTransform: "none" }}
           >
             Search
+            <Box
+              component="kbd"
+              sx={{
+                ml: 1.5,
+                px: 0.75,
+                fontSize: 12,
+                border: 1,
+                borderRadius: 1,
+                opacity: 0.8,
+                fontFamily: "inherit",
+              }}
+            >
+              Ctrl K
+            </Box>
           </Button>
         )}
 
@@ -72,8 +92,8 @@ const TopBar = ({ onMobileNavOpen, onDesktopNavToggle, isNavOpen }) => {
           <>
             <IconButton
               color="inherit"
-              component={RouterLink}
-              to="/search"
+              onClick={onSearchOpen}
+              aria-label="Search"
               sx={{ mr: 1 }}
             >
               <SearchIcon />
@@ -92,10 +112,7 @@ TopBar.propTypes = {
   onMobileNavOpen: PropTypes.func,
   onDesktopNavToggle: PropTypes.func,
   isNavOpen: PropTypes.bool,
-};
-
-TopBar.defaultProps = {
-  isNavOpen: true,
+  onSearchOpen: PropTypes.func,
 };
 
 export default TopBar;

@@ -1,6 +1,10 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
-import { every, isEmpty, remove, uniq } from "lodash";
+import { uniq } from "lodash";
 
+import { DEFAULT_COUNTRIES, MAX_COUNTRIES } from "@Models/catalog";
+
+// World Bank reference data and the user's selections. Chart data is not kept here; it lives in
+// the request cache (src/models/worldbank/requestCache.js).
 export const wbSlice = createSlice({
   name: "wb",
   initialState: {
@@ -10,19 +14,13 @@ export const wbSlice = createSlice({
     indicatorTotal: 0,
     indicators: [],
 
-    // selected countries we want to examine
-    activeCountries: ["USA", "AUS"],
+    // selected countries we want to examine (ISO3 ids, in display order)
+    activeCountries: DEFAULT_COUNTRIES,
 
-    // inputed keywords used to filter indicators
-    indicatorFilterKeywords: [],
+    // message when the country or indicator list failed to load, else null
+    referenceError: null,
 
-    // saved API data, each represents a (country, indicator) combo
-    activeData: [],
-
-    // API errors for (country, indicator) combos
-    activeDataErrors: [],
-
-    // user-selected indicators to display on country profile
+    // indicators the user pinned to "My indicators"
     selectedIndicators: [
       "NY.GDP.MKTP.CD", // GDP (current US$)
       "SP.POP.TOTL", // Population, total
@@ -46,78 +44,35 @@ export const wbSlice = createSlice({
       state.indicatorTotal = action.payload.length;
     },
 
-    // save API data given a (countryCode, indicator)
-    setActiveData: (state, action) => {
-      const { countryCode, indicator, data } = action.payload;
-
-      // Remove existing entry for this country+indicator combo to prevent duplicates
-      const filteredData = state.activeData.filter(
-        (item) =>
-          !(item.countryCode === countryCode && item.indicator === indicator),
-      );
-
-      state.activeData = [
-        ...filteredData,
-        {
-          countryCode,
-          indicator,
-          data,
-        },
-      ];
-    },
-
-    // save API error for a (countryCode, indicator)
-    setActiveDataError: (state, action) => {
-      const { countryCode, indicator, error } = action.payload;
-
-      // Remove existing error for this country+indicator combo to prevent duplicates
-      const filteredErrors = state.activeDataErrors.filter(
-        (item) =>
-          !(item.countryCode === countryCode && item.indicator === indicator),
-      );
-
-      state.activeDataErrors = [
-        ...filteredErrors,
-        {
-          countryCode,
-          indicator,
-          error,
-        },
-      ];
-    },
-
     // add or remove a country code to/from `activeCountries` list
     toggleActiveCountry: (state, action) => {
       const { activeCountries: existing } = state;
-      const { payload: newCountryCode } = action;
+      const { payload: code } = action;
 
-      if (newCountryCode.trim().length === 0) return;
+      if (code.trim().length === 0) return;
 
-      if (existing.includes(newCountryCode)) {
-        // if it's in existing, remove it
-        state.activeCountries = existing.filter((x) => x !== newCountryCode);
+      if (existing.includes(code)) {
+        // keep at least one country selected
+        if (existing.length > 1) {
+          state.activeCountries = existing.filter((x) => x !== code);
+        }
       } else {
-        // add to list
-        state.activeCountries = uniq([...existing, newCountryCode]);
+        state.activeCountries = uniq([...existing, code]).slice(
+          0,
+          MAX_COUNTRIES,
+        );
       }
     },
 
-    // add or remove a keyword to/from `indicatorFilterKeywords` list
-    toggleIndicatorFilterKeyword: (state, action) => {
-      const { indicatorFilterKeywords: existing } = state;
-      const { payload: newKeyword } = action;
+    // replace the selected countries, for example to restore the defaults
+    setActiveCountries: (state, action) => {
+      const next = uniq(action.payload).slice(0, MAX_COUNTRIES);
+      if (next.length > 0) state.activeCountries = next;
+    },
 
-      if (newKeyword.trim().length === 0) return;
-
-      if (existing.includes(newKeyword)) {
-        // if it's in existing, remove it
-        state.indicatorFilterKeywords = existing.filter(
-          (x) => x !== newKeyword,
-        );
-      } else {
-        // add to list
-        state.indicatorFilterKeywords = uniq([...existing, newKeyword]);
-      }
+    // remember that reference data (countries or indicators) failed to load
+    setReferenceError: (state, action) => {
+      state.referenceError = action.payload;
     },
 
     // add indicator to selected list
@@ -135,75 +90,30 @@ export const wbSlice = createSlice({
         (id) => id !== indicatorId,
       );
     },
-
-    // clear all selected indicators
-    clearSelectedIndicators: (state) => {
-      state.selectedIndicators = [];
-    },
-
-    // reset dashboard - clear all fetched data
-    resetDashboard: (state) => {
-      state.activeData = [];
-      state.activeDataErrors = [];
-    },
-
-    // remove all data for a specific indicator
-    removeIndicatorData: (state, action) => {
-      const { payload: indicatorId } = action;
-      state.activeData = state.activeData.filter(
-        (item) => item.indicator !== indicatorId,
-      );
-      state.activeDataErrors = state.activeDataErrors.filter(
-        (item) => item.indicator !== indicatorId,
-      );
-    },
   },
 });
 
-const selectIndicators = (state) => state.wb.indicators;
-const selectIndicatorFilterKeywords = (state) =>
-  state.wb.indicatorFilterKeywords;
-
-export const selectFilteredIndicators = createSelector(
-  selectIndicators,
-  selectIndicatorFilterKeywords,
-  (indicators, keywords) => {
-    return indicators.filter((indicator) => {
-      const matchMe = keywords.map(
-        (keyword) =>
-          indicator.name.toUpperCase().includes(keyword) ||
-          indicator.sourceNote.toUpperCase().includes(keyword),
-      );
-
-      // if any is a true, we have a match
-      return isEmpty(keywords) || every(matchMe);
-    });
-  },
-);
-
 const selectCountries = (state) => state.wb.countries;
-const selectActiveCountryIDs = (state) => state.wb.activeCountries;
-export const selectActiveCountries = createSelector(
+
+/** Set of ids that are real countries, not regions or income groups. */
+export const selectRealCountryIds = createSelector(
   selectCountries,
-  selectActiveCountryIDs,
-  (countries, activeCountryIDs) => {
-    console.log(countries, activeCountryIDs);
-    return countries.filter((c) => activeCountryIDs.includes(c.id));
-  },
+  (countries) =>
+    new Set(
+      countries
+        .filter((c) => c.region?.value && c.region.value !== "Aggregates")
+        .map((c) => c.id),
+    ),
 );
 
 export const {
   setCountries,
   setIndicators,
-  setActiveData,
-  setActiveDataError,
   toggleActiveCountry,
-  toggleIndicatorFilterKeyword,
+  setActiveCountries,
+  setReferenceError,
   addSelectedIndicator,
   removeSelectedIndicator,
-  clearSelectedIndicators,
-  resetDashboard,
-  removeIndicatorData,
 } = wbSlice.actions;
 
 export const WorldBankReducer = wbSlice.reducer;

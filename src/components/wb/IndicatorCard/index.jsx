@@ -7,15 +7,17 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import { Box, Chip, Paper, Typography } from "@mui/material";
 
+import { sourceName, topicName } from "@Models/worldbank/fields";
+
 const IndicatorCard = ({ indicator }) => {
   const navigate = useNavigate();
-  const activeData = useSelector((state) => state.wb.activeData);
+  const pinned = useSelector((state) => state.wb.selectedIndicators);
 
-  const topicValue = indicator.topics?.[0]?.value || indicator.topics?.[0];
-  const sourceValue = indicator.source?.value || indicator.source;
+  const topicValue = topicName(indicator);
+  const sourceValue = sourceName(indicator);
 
-  // Check if this indicator has data
-  const hasData = activeData.some((d) => d.indicator === indicator.id);
+  // Pinned to "My indicators"
+  const hasData = pinned.includes(indicator.id);
 
   return (
     <Paper
@@ -31,13 +33,7 @@ const IndicatorCard = ({ indicator }) => {
           boxShadow: 4,
         },
       }}
-      onClick={() => {
-        if (topicValue) {
-          navigate(`/topics/${encodeURIComponent(topicValue)}`);
-        } else {
-          navigate(`/indicator/${indicator.id}`);
-        }
-      }}
+      onClick={() => navigate(`/indicator/${indicator.id}`)}
     >
       <Box sx={{ display: "flex", alignItems: "flex-start", mb: 2 }}>
         <TrendingUpIcon sx={{ mr: 2, color: "primary.main", fontSize: 32 }} />
@@ -82,7 +78,7 @@ const IndicatorCard = ({ indicator }) => {
             variant="outlined"
           />
         )}
-        {hasData && <Chip label="Has Data" size="small" color="success" />}
+        {hasData && <Chip label="Pinned" size="small" color="success" />}
       </Box>
     </Paper>
   );

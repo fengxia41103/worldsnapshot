@@ -17,69 +17,54 @@ import {
 
 import IndicatorCard from "@Components/wb/IndicatorCard";
 
+import { sourceName, topicName } from "@Models/worldbank/fields";
+import { searchIndicators } from "@Models/worldbank/search";
+
 const WorldBankIndicatorList = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [topicFilter, setTopicFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
 
   const indicators = useSelector((state) => state.wb.indicators);
-  const activeData = useSelector((state) => state.wb.activeData);
+  const pinned = useSelector((state) => state.wb.selectedIndicators);
 
-  // Get indicators with data
-  const indicatorsWithData = useMemo(
-    () => new Set(activeData.map((d) => d.indicator)),
-    [activeData],
-  );
+  // Pinned indicators sort first
+  const indicatorsWithData = useMemo(() => new Set(pinned), [pinned]);
 
   // Get unique topics and sources
   const topics = useMemo(
-    () =>
-      [
-        "all",
-        ...new Set(
-          indicators
-            .map((i) => i.topics?.[0]?.value || i.topics?.[0])
-            .filter((t) => t),
-        ),
-      ].sort(),
+    () => ["all", ...new Set(indicators.map(topicName).filter(Boolean))].sort(),
     [indicators],
   );
 
   const sources = useMemo(
     () =>
-      [
-        "all",
-        ...new Set(
-          indicators.map((i) => i.source?.value || i.source).filter((s) => s),
-        ),
-      ].sort(),
+      ["all", ...new Set(indicators.map(sourceName).filter(Boolean))].sort(),
     [indicators],
   );
 
   // Filter indicators
   const filteredIndicators = useMemo(() => {
-    const filtered = indicators.filter((indicator) => {
-      const matchesSearch =
-        indicator.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (indicator.description &&
-          indicator.description
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()));
-
-      const indicatorTopic =
-        indicator.topics?.[0]?.value || indicator.topics?.[0];
+    // With a query, keep the search ranking; without one, list everything.
+    const base = searchTerm.trim()
+      ? searchIndicators(indicators, searchTerm)
+      : indicators;
+    const filtered = base.filter((indicator) => {
+      const indicatorTopic = topicName(indicator);
       const matchesTopic =
         topicFilter === "all" || indicatorTopic === topicFilter;
 
-      const indicatorSource = indicator.source?.value || indicator.source;
+      const indicatorSource = sourceName(indicator);
       const matchesSource =
         sourceFilter === "all" || indicatorSource === sourceFilter;
 
-      return matchesSearch && matchesTopic && matchesSource;
+      return matchesTopic && matchesSource;
     });
 
-    // Sort: indicators with data first, then alphabetically
-    return filtered.sort((a, b) => {
+    if (searchTerm.trim()) return filtered;
+
+    // Sort: pinned indicators first, then alphabetically
+    return [...filtered].sort((a, b) => {
       const aHasData = indicatorsWithData.has(a.id);
       const bHasData = indicatorsWithData.has(b.id);
 
@@ -107,12 +92,14 @@ const WorldBankIndicatorList = () => {
           placeholder="Search indicators..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            },
           }}
           sx={{ flex: 1, minWidth: 300 }}
         />
@@ -148,7 +135,7 @@ const WorldBankIndicatorList = () => {
       {indicators.length === 0 ? (
         <Grid container spacing={3}>
           {[...Array(10)].map((_, idx) => (
-            <Grid item xs={12} key={idx}>
+            <Grid size={{ xs: 12 }} key={idx}>
               <Skeleton variant="rectangular" height={120} />
             </Grid>
           ))}
@@ -162,12 +149,12 @@ const WorldBankIndicatorList = () => {
       ) : (
         <Grid container spacing={3}>
           {filteredIndicators.slice(0, 50).map((indicator) => (
-            <Grid item xs={12} key={indicator.id}>
+            <Grid size={{ xs: 12 }} key={indicator.id}>
               <IndicatorCard indicator={indicator} />
             </Grid>
           ))}
           {filteredIndicators.length > 50 && (
-            <Grid item xs={12}>
+            <Grid size={{ xs: 12 }}>
               <Typography variant="body2" color="text.secondary" align="center">
                 Showing 50 of {filteredIndicators.length} indicators. Use
                 filters to narrow results.

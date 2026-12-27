@@ -1,121 +1,210 @@
-import React from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import SearchIcon from "@mui/icons-material/Search";
-import { Box, Container, Fade, Grid, Paper, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Card,
+  CardActionArea,
+  CardContent,
+  Chip,
+  Container,
+  Grid,
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
 
-const CategoryCard = ({ title, count, icon, onClick, loading }) => (
-  <Paper
-    elevation={2}
-    sx={{
-      p: 4,
-      textAlign: "center",
-      cursor: loading ? "default" : "pointer",
-      transition: "all 0.3s",
-      "&:hover": loading
-        ? {}
-        : {
-            transform: "translateY(-4px)",
-            boxShadow: 6,
-          },
-    }}
-    onClick={loading ? undefined : onClick}
-  >
-    {icon}
-    <Typography variant="h2" color="primary" sx={{ my: 2, fontWeight: 700 }}>
-      {loading ? "..." : count.toLocaleString()}
+import ThemeIcon from "@Components/wb/ThemeIcon";
+import { THEME_STYLE } from "@Components/wb/ThemeIcon/themeStyle";
+
+import { POPULAR_INDICATORS, SNAPSHOT, THEMES } from "@Models/catalog";
+
+const Stat = ({ value, label, onClick }) => (
+  <Box onClick={onClick} sx={{ cursor: "pointer", textAlign: "center", px: 3 }}>
+    <Typography variant="h4" sx={{ fontWeight: 700 }}>
+      {value ? value.toLocaleString() : "..."}
     </Typography>
-    <Typography variant="h5" color="text.secondary">
-      {title}
-    </Typography>
-  </Paper>
+    <Typography sx={{ opacity: 0.8 }}>{label}</Typography>
+  </Box>
 );
 
 const Home = () => {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
   const countryTotal = useSelector((state) => state.wb.countryTotal);
   const indicatorTotal = useSelector((state) => state.wb.indicatorTotal);
+  const indicators = useSelector((state) => state.wb.indicators);
+
+  const popular = POPULAR_INDICATORS.map((id) =>
+    indicators.find((i) => i.id === id),
+  ).filter(Boolean);
+
+  const submit = (e) => {
+    e.preventDefault();
+    navigate(
+      query.trim() ? `/search?q=${encodeURIComponent(query)}` : "/search",
+    );
+  };
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", py: 8 }}>
-      <Container maxWidth="lg">
-        {/* Hero Section */}
-        <Fade in timeout={800}>
-          <Box sx={{ textAlign: "center", mb: 8 }}>
-            <Typography
-              variant="h1"
-              sx={{
-                fontWeight: 700,
-                mb: 2,
-                fontSize: { xs: "2.5rem", md: "3.5rem" },
-              }}
-            >
-              World Snapshot
-            </Typography>
-            <Typography
-              variant="h5"
-              color="text.secondary"
-              sx={{ mb: 4, fontWeight: 400 }}
-            >
-              The definitive place to explore World Bank economic data
-            </Typography>
-
-            {/* Search Bar */}
-            <Paper
-              elevation={3}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                p: 2,
-                maxWidth: 600,
-                mx: "auto",
-                cursor: "pointer",
-              }}
-              onClick={() => navigate("/search")}
-            >
-              <SearchIcon sx={{ mr: 2, color: "text.secondary" }} />
-              <Typography color="text.secondary">
-                Search countries, indicators...
-              </Typography>
-            </Paper>
-          </Box>
-        </Fade>
-
-        {/* Category Cards */}
-        <Grid container spacing={4} sx={{ mb: 8 }}>
-          <Grid item xs={12} md={6}>
-            <CategoryCard
-              title="Countries"
-              count={countryTotal}
-              loading={countryTotal === 0}
-              onClick={() => navigate("/browse/countries")}
-            />
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <CategoryCard
-              title="Indicators"
-              count={indicatorTotal}
-              loading={indicatorTotal === 0}
-              onClick={() => navigate("/browse/indicators")}
-            />
-          </Grid>
-        </Grid>
-
-        {/* Description */}
-        <Box sx={{ textAlign: "center", mb: 6 }}>
-          <Typography variant="h4" sx={{ mb: 3, fontWeight: 600 }}>
-            Browse through economic indicators and country profiles
+    <Box sx={{ pb: 8 }}>
+      {/* Hero */}
+      <Paper
+        elevation={0}
+        sx={{
+          color: "common.white",
+          background:
+            "linear-gradient(135deg, #21005D 0%, #6750A4 60%, #7D5260 100%)",
+          py: { xs: 6, md: 10 },
+          px: 2,
+          mb: 6,
+        }}
+      >
+        <Container maxWidth="md" sx={{ textAlign: "center" }}>
+          <Typography
+            variant="h1"
+            sx={{
+              fontWeight: 800,
+              fontSize: { xs: "2.5rem", md: "4rem" },
+              mb: 2,
+            }}
+          >
+            World Snapshot
           </Typography>
           <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{ maxWidth: 800, mx: "auto" }}
+            variant="h5"
+            sx={{ opacity: 0.9, mb: 4, fontWeight: 400 }}
           >
-            World Snapshot puts World Bank data in your hands. Instead of
-            searching through multiple data sources, our platform provides an
-            open, easy-to-use interface that turns data into knowledge.
+            See how countries compare on the economy, people, health and more.
           </Typography>
+
+          <Box component="form" onSubmit={submit} sx={{ mb: 3 }}>
+            <TextField
+              fullWidth
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder='Search, for example "birth rate" or "Japan"'
+              sx={{ bgcolor: "background.paper", borderRadius: 3 }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+          </Box>
+
+          <Button
+            size="large"
+            variant="contained"
+            endIcon={<ArrowForwardIcon />}
+            onClick={() => navigate("/dashboard")}
+            sx={{
+              mb: 4,
+              bgcolor: "common.white",
+              color: "primary.dark",
+              fontWeight: 700,
+              "&:hover": { bgcolor: "primary.light" },
+            }}
+          >
+            Open the dashboard
+          </Button>
+
+          <Box
+            sx={{ display: "flex", justifyContent: "center", flexWrap: "wrap" }}
+          >
+            <Stat
+              value={countryTotal}
+              label="countries and regions"
+              onClick={() => navigate("/browse/countries")}
+            />
+            <Stat
+              value={indicatorTotal}
+              label="indicators"
+              onClick={() => navigate("/browse/indicators")}
+            />
+          </Box>
+        </Container>
+      </Paper>
+
+      <Container maxWidth="lg">
+        {/* Themes */}
+        <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+          Start with a theme
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 3 }}>
+          Each theme opens ready-made charts for eight major economies. Add or
+          remove countries on the dashboard.
+        </Typography>
+        <Grid container spacing={3} sx={{ mb: 6 }}>
+          {[SNAPSHOT, ...THEMES].map((t) => (
+            <Grid key={t.id} size={{ xs: 12, sm: 6, md: 4 }}>
+              <Card
+                variant="outlined"
+                sx={{
+                  height: "100%",
+                  borderTop: 4,
+                  borderTopColor: THEME_STYLE[t.id].color,
+                  transition: "transform 0.2s, box-shadow 0.2s",
+                  "&:hover": { transform: "translateY(-4px)", boxShadow: 6 },
+                }}
+              >
+                <CardActionArea
+                  sx={{ height: "100%" }}
+                  onClick={() => navigate(`/dashboard?theme=${t.id}`)}
+                >
+                  <CardContent>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1.5,
+                        mb: 1,
+                      }}
+                    >
+                      <ThemeIcon theme={t.id} sx={{ fontSize: 36 }} />
+                      <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                        {t.title}
+                      </Typography>
+                    </Box>
+                    <Typography color="text.secondary" sx={{ mb: 2 }}>
+                      {t.blurb}
+                    </Typography>
+                    <Typography variant="body2">
+                      {t.indicators
+                        .slice(0, 3)
+                        .map((i) => i.label)
+                        .join(" · ")}
+                    </Typography>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Popular indicators */}
+        <Typography variant="h4" sx={{ fontWeight: 700, mb: 2 }}>
+          Popular indicators
+        </Typography>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+          {popular.map((i) => (
+            <Chip
+              key={i.id}
+              label={i.name}
+              variant="outlined"
+              color="primary"
+              onClick={() => navigate(`/indicator/${i.id}`)}
+            />
+          ))}
         </Box>
       </Container>
     </Box>
