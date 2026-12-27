@@ -1,4 +1,7 @@
 {
+  "plugins": [
+    "@trivago/prettier-plugin-sort-imports"
+  ],
   "trailingComma": "all",
   "tabWidth": 2,
   "semi": true,
@@ -21,24 +24,27 @@
     },
     {
       "files": ".json",
-      "options": { "parser": "json" }
+      "options": {
+        "parser": "json"
+      }
     }
   ],
   "importOrder": [
     "^@mui/",
-    "^@fengxia41103",
     "^@/(.*)$",
     "^@Components/(.*)$",
     "^@Layouts/(.*)$",
     "^@Models/(.*)$",
     "^@Views/(.*)$",
-    "^@Utils/(.*)$",
     "^src/(.*)$",
     "^[.]{2}/",
     "^[./]"
   ],
   "importOrderSeparation": true,
   "importOrderCaseInsensitive": true,
-  "importOrderParserPlugins": ["jsx", "decorators-legacy"],
+  "importOrderParserPlugins": [
+    "jsx",
+    "decorators-legacy"
+  ],
   "importOrderSortSpecifiers": true
 }

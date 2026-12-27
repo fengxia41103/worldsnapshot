@@ -1,5 +1,5 @@
-# Ignore artifacts:
-dist
-lib
+build
 node_modules
+coverage
+src2
 *.md

@@ -1,5 +1,5 @@
 import { isEmpty } from "lodash";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 
 import SearchIcon from "@mui/icons-material/Search";
@@ -73,12 +73,14 @@ const WorldBankCountryList = () => {
           placeholder="Search countries..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            },
           }}
           sx={{ flex: 1, minWidth: 300 }}
         />
@@ -101,7 +103,7 @@ const WorldBankCountryList = () => {
       {countries.length === 0 ? (
         <Grid container spacing={3}>
           {[...Array(6)].map((_, idx) => (
-            <Grid item xs={12} sm={6} md={4} key={idx}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={idx}>
               <Skeleton variant="rectangular" height={150} />
             </Grid>
           ))}
@@ -115,7 +117,7 @@ const WorldBankCountryList = () => {
       ) : (
         <Grid container spacing={3}>
           {filteredCountries.map((country) => (
-            <Grid item xs={12} sm={6} md={4} key={country.id}>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={country.id}>
               <CountryCard country={country} />
             </Grid>
           ))}

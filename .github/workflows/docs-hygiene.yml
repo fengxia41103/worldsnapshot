@@ -1,0 +1,23 @@
+name: Docs Hygiene
+
+# Runs scripts/check_docs.py: front matter on specs and plans, plan status matches its folder,
+# links resolve, AGENTS.md stays a map, no stray plan/summary files, docs/README.md current.
+# Rules and fixes: docs/STANDARD.md. Run locally: python3 scripts/check_docs.py [--fix-index]
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-docs:
+    name: Check docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check docs structure, links, front matter and index
+        run: python3 scripts/check_docs.py

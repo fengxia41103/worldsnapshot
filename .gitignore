@@ -17,8 +17,6 @@ yarn-error.log
 
 /coverage
 .idea
-yarn.lock
-package-lock.json
 *bak
 .vscode
 
@@ -39,5 +37,8 @@ sonar-project.properties
 # emacs
 *~
 
-# yalc
-.yalc
+
+# env
+.env
+.env.*
+!.env.example

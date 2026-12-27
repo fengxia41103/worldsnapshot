@@ -1,53 +1,50 @@
-import { faker } from "@faker-js/faker";
 import PropTypes from "prop-types";
-import React, { useContext, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-import {
-  Box,
-  Divider,
-  Drawer,
-  List,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
-
-import GlobalContext from "@/context";
+import { Box, Drawer, List, useMediaQuery, useTheme } from "@mui/material";
 
 import NavBarItem from "@Layouts/NavBarItem";
 
-const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
-  const { user: username } = useContext(GlobalContext);
+const NAV_WIDTH = 240;
+const NAV_RAIL_WIDTH = 72;
+
+const NavBar = ({
+  onMobileClose = () => {},
+  openMobile = false,
+  collapsed = false,
+  items = [],
+}) => {
   const location = useLocation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("lg"));
 
+  // Close the mobile drawer after navigation. Only the path change should trigger it.
   useEffect(() => {
     if (openMobile && onMobileClose) {
       onMobileClose();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
+  // The mobile drawer always shows labels.
+  const rail = collapsed && !isMobile;
+
   const content = (
-    <Box
-      sx={{ height: "100%", display: "flex", flexDirection: "column", pt: 2 }}
-    >
-      <Box sx={{ px: 2, pb: 2 }}></Box>
-      <Divider />
-      <Box sx={{ flexGrow: 1, p: 2 }}>
-        <List>
-          {items.map((item) => (
-            <NavBarItem
-              key={item.title}
-              href={item.href}
-              title={item.title}
-              icon={item.icon}
-              badge={item.badge}
-            />
-          ))}
-        </List>
-      </Box>
+    <Box component="nav" aria-label="Main" sx={{ p: rail ? 1 : 2 }}>
+      <List>
+        {items.map((item) => (
+          <NavBarItem
+            key={item.title}
+            href={item.href}
+            title={item.title}
+            icon={item.icon}
+            badge={item.badge}
+            nested={item.nested}
+            collapsed={rail}
+          />
+        ))}
+      </List>
     </Box>
   );
 
@@ -71,10 +68,17 @@ const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
       ) : (
         <Box
           sx={{
-            width: "100%",
-            height: "100vh",
+            width: rail ? NAV_RAIL_WIDTH : NAV_WIDTH,
+            flexShrink: 0,
+            transition: theme.transitions.create("width", {
+              duration: theme.transitions.duration.shorter,
+            }),
+            borderRight: 1,
+            borderColor: "divider",
+            height: "calc(100vh - 64px)",
             position: "sticky",
             top: 64,
+            overflowX: "hidden",
             overflowY: "auto",
             "&::-webkit-scrollbar": { display: "none" },
             scrollbarWidth: "none",
@@ -90,21 +94,16 @@ const NavBar = ({ onMobileClose, openMobile, openDesktop, items }) => {
 NavBar.propTypes = {
   onMobileClose: PropTypes.func,
   openMobile: PropTypes.bool,
-  openDesktop: PropTypes.bool,
+  collapsed: PropTypes.bool,
   items: PropTypes.arrayOf(
     PropTypes.shape({
       href: PropTypes.string,
       icon: PropTypes.node,
       title: PropTypes.string,
+      badge: PropTypes.number,
+      nested: PropTypes.bool,
     }),
   ),
-};
-
-NavBar.defaultProps = {
-  onMobileClose: () => {},
-  openMobile: false,
-  openDesktop: true,
-  items: [],
 };
 
 export default NavBar;

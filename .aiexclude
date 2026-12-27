@@ -1,0 +1,16 @@
+# Paths excluded from AI-agent context scans (keeps token usage down).
+# These files stay in the repo and git history. They are just not loaded by default.
+
+# Shipped plans. Durable content is promoted to docs/specs/ and docs/decisions/ when a plan ships.
+# Browse docs/README.md (generated index) and open a specific file only when needed.
+docs/plans/completed/
+
+# Old retrospectives. Not current.
+docs/archive/
+
+# Legacy React 16 app, kept for reference only.
+src2/
+
+# Build output and lockfile.
+build/
+package-lock.json

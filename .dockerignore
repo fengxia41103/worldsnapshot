@@ -1,0 +1,28 @@
+# Keep the build context small. Only package files, .yalc, config, public, typings and src are used.
+node_modules
+**/node_modules
+build
+coverage
+.git
+.github
+.husky
+
+# Legacy app, docs and agent config are not needed in the image.
+src2
+docs
+scripts
+.kiro
+.aiexclude
+*.md
+
+# Secrets and local env
+.env
+.env.*
+.npmrc
+
+# Editor and OS noise
+*~
+*.bak
+.DS_Store
+.idea
+.vscode
