@@ -4,7 +4,8 @@ type: spec
 status: living
 owner: fengxia
 last_verified: 2026-12-27
-plans: []
+plans:
+  - docs/plans/completed/redesign-2026-plan.md
 code:
   - src/routes.jsx
   - src/App.jsx
@@ -28,8 +29,11 @@ see a country's economic and development status quickly.
 - The dashboard, themes, search ranking and navigation are specified in
   [`dashboard.md`](dashboard.md).
 - THE SYSTEM SHALL serve these routes: `/` (home), `/dashboard`, `/search`, `/browse/indicators`,
-  `/browse/countries`, `/indicator/:id`, `/country/:countryCode`, `/sources/:source`,
-  `/topics/:topic`.
+  `/browse/countries`, `/browse/topics`, `/browse/sources`, `/indicator/:id`,
+  `/country/:countryCode`, `/sources/:source`, `/topics/:topic`, `/about`.
+- THE SYSTEM SHALL use the DATA USA palette: primary `#2E5266`, secondary `#6E8898`, gold accent
+  `#D3A625` on `#F5F5F5`. Error, success and secondary-text colors are darker than the plan's
+  values so text meets 4.5:1 contrast.
 - WHEN a user visits `/indicators` or `/countries` THE SYSTEM SHALL redirect to the matching
   `/browse/...` route.
 - WHEN a route is unknown THE SYSTEM SHALL redirect to `/404`.

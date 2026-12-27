@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
+  Button,
   Container,
   Grid,
   InputAdornment,
@@ -15,10 +16,16 @@ import {
   Typography,
 } from "@mui/material";
 
+import useDebouncedValue from "@/utils/useDebouncedValue";
+import usePaged from "@/utils/usePaged";
+
 import CountryCard from "@Components/wb/CountryCard";
+
+const PAGE = 48;
 
 const WorldBankCountryList = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const query = useDebouncedValue(searchTerm).trim().toLowerCase();
   const [regionFilter, setRegionFilter] = useState("all");
 
   const countries = useSelector((state) => state.wb.countries);
@@ -41,8 +48,8 @@ const WorldBankCountryList = () => {
     () =>
       countries.filter((country) => {
         const matchesSearch =
-          country.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          country.id.toLowerCase().includes(searchTerm.toLowerCase());
+          country.name.toLowerCase().includes(query) ||
+          country.id.toLowerCase().includes(query);
 
         const matchesRegion =
           regionFilter === "all" || country.region?.value === regionFilter;
@@ -52,8 +59,9 @@ const WorldBankCountryList = () => {
 
         return matchesSearch && matchesRegion && isNotAggregate;
       }),
-    [countries, searchTerm, regionFilter],
+    [countries, query, regionFilter],
   );
+  const { shown, showMore } = usePaged(`${query}|${regionFilter}`, PAGE);
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -116,11 +124,18 @@ const WorldBankCountryList = () => {
         </Box>
       ) : (
         <Grid container spacing={3}>
-          {filteredCountries.map((country) => (
+          {filteredCountries.slice(0, shown).map((country) => (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={country.id}>
               <CountryCard country={country} />
             </Grid>
           ))}
+          {shown < filteredCountries.length && (
+            <Grid size={{ xs: 12 }} sx={{ textAlign: "center" }}>
+              <Button variant="outlined" onClick={showMore}>
+                Show more ({filteredCountries.length - shown} left)
+              </Button>
+            </Grid>
+          )}
         </Grid>
       )}
     </Container>

@@ -1,56 +1,57 @@
 import { createTheme, responsiveFontSizes } from "@mui/material/styles";
 
+import { BRAND } from "./brand";
 import shadows from "./shadows";
 import typography from "./typography";
 
-// Material Design 3 Color Palette
-// Based on M3 dynamic color system
-const m3Colors = {
+// DATA USA inspired palette: dark blue, slate, gold accent on white and light gray.
+const palette = {
   primary: {
-    main: "#6750A4", // Primary 40
-    light: "#EADDFF", // Primary 90
-    dark: "#21005D", // Primary 10
+    main: BRAND.blue,
+    light: BRAND.mist,
+    dark: BRAND.navy,
     contrastText: "#FFFFFF",
   },
   secondary: {
-    main: "#625B71", // Secondary 40
-    light: "#E8DEF8", // Secondary 90
-    dark: "#1D192B", // Secondary 10
+    main: BRAND.slate,
+    light: "#C9D5DD",
+    dark: "#4A6170",
     contrastText: "#FFFFFF",
   },
-  tertiary: {
-    main: "#7D5260", // Tertiary 40
-    light: "#FFD8E4", // Tertiary 90
-    dark: "#31111D", // Tertiary 10
-    contrastText: "#FFFFFF",
+  // Accent for calls to action and highlights. Dark text: white on gold fails contrast.
+  accent: {
+    main: BRAND.gold,
+    light: "#F3E3B3",
+    dark: BRAND.goldDark,
+    contrastText: "#1B2A33",
   },
   error: {
-    main: "#B3261E", // Error 40
-    light: "#F9DEDC", // Error 90
-    dark: "#410E0B", // Error 10
+    main: "#C0392B", // the plan's #E74C3C is too light for white text
+    light: "#F9DEDC",
+    dark: "#7B241C",
     contrastText: "#FFFFFF",
   },
   success: {
-    main: "#146C2E", // Custom green
-    light: "#C4EED0",
-    dark: "#0A3818",
+    main: "#1E8449", // the plan's #27AE60, darkened for text contrast
+    light: "#D4EFDF",
+    dark: "#145A32",
     contrastText: "#FFFFFF",
   },
   background: {
-    default: "#FEF7FF", // Surface
-    paper: "#FFFBFE", // Surface variant
+    default: "#F5F5F5",
+    paper: "#FFFFFF",
   },
   text: {
-    primary: "#1C1B1F", // On surface
-    secondary: "#49454F", // On surface variant
+    primary: "#2C3E50",
+    secondary: "#5D6D7E", // the plan's #7F8C8D is below 4.5:1 on white
   },
-  divider: "#79747E", // Outline
+  divider: "#D5DCE1",
 };
 
 const theme = responsiveFontSizes(
   createTheme({
     spacing: 4, // M3 uses 4px base spacing
-    palette: m3Colors,
+    palette,
     shape: {
       borderRadius: 12, // M3 uses larger, more rounded corners
     },

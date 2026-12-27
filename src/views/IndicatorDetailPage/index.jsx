@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 
@@ -23,6 +23,7 @@ import IndicatorChartCard from "@Components/wb/IndicatorChartCard";
 import WorldMapCard from "@Components/wb/WorldMapCard";
 
 import {
+  addRecentIndicator,
   addSelectedIndicator,
   removeSelectedIndicator,
 } from "@Models/worldbank";
@@ -41,6 +42,12 @@ const IndicatorDetailPage = () => {
     () => (indicator ? relatedIndicators(indicators, indicator) : []),
     [indicators, indicator],
   );
+
+  // Remember the visit once the indicator is known (unknown ids are not recorded).
+  const found = Boolean(indicator);
+  useEffect(() => {
+    if (found) dispatch(addRecentIndicator(id));
+  }, [dispatch, id, found]);
 
   if (!indicator) {
     return (

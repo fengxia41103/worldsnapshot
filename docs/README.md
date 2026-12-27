@@ -15,7 +15,6 @@ How this is organized and kept fresh: [`STANDARD.md`](STANDARD.md). Agent entry 
 
 | JIRA | Status | Date | Plan |
 |---|---|---|---|
-| none | active |  | [World Snapshot redesign following DATA USA patterns](plans/active/redesign-2026-plan.md) |
 
 ## Backlog: not started
 
@@ -28,6 +27,7 @@ Excluded from agent context (`.aiexclude`). Open one only when needed; its durab
 
 | JIRA | Status | Date | Plan |
 |---|---|---|---|
+| none | implemented |  | [World Snapshot redesign following DATA USA patterns](plans/completed/redesign-2026-plan.md) |
 | none | implemented |  | [Curated dashboard, default countries and indicator search fix](plans/completed/curated-dashboard-plan.md) |
 
 ## Decisions: why we chose it

@@ -27,4 +27,4 @@ status from World Bank Open Data (300+ countries, 17,000+ indicators). Inspired 
 
 ## Current work
 
-Branch `refactor-2026-redesign`: see `docs/plans/active/redesign-2026-plan.md`.
+No active plan. Shipped plans are in `docs/plans/completed/`; behavior is in `docs/specs/`.

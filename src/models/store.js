@@ -31,7 +31,9 @@ export const createStore = (storage = globalThis.localStorage) => {
     const { wb } = store.getState();
     if (
       wb.activeCountries !== last.activeCountries ||
-      wb.selectedIndicators !== last.selectedIndicators
+      wb.selectedIndicators !== last.selectedIndicators ||
+      wb.recentCountries !== last.recentCountries ||
+      wb.recentIndicators !== last.recentIndicators
     ) {
       savePreferences(wb, storage);
     }

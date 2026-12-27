@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
+  Button,
   Container,
   Grid,
   InputAdornment,
@@ -15,13 +16,20 @@ import {
   Typography,
 } from "@mui/material";
 
+import useDebouncedValue from "@/utils/useDebouncedValue";
+import usePaged from "@/utils/usePaged";
+
 import IndicatorCard from "@Components/wb/IndicatorCard";
 
 import { sourceName, topicName } from "@Models/worldbank/fields";
 import { searchIndicators } from "@Models/worldbank/search";
 
+const PAGE = 50;
+
 const WorldBankIndicatorList = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  // Ranking 29,000 indicators on every keystroke is slow; wait for a pause in typing.
+  const query = useDebouncedValue(searchTerm).trim();
   const [topicFilter, setTopicFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
 
@@ -46,9 +54,7 @@ const WorldBankIndicatorList = () => {
   // Filter indicators
   const filteredIndicators = useMemo(() => {
     // With a query, keep the search ranking; without one, list everything.
-    const base = searchTerm.trim()
-      ? searchIndicators(indicators, searchTerm)
-      : indicators;
+    const base = query ? searchIndicators(indicators, query) : indicators;
     const filtered = base.filter((indicator) => {
       const indicatorTopic = topicName(indicator);
       const matchesTopic =
@@ -61,7 +67,7 @@ const WorldBankIndicatorList = () => {
       return matchesTopic && matchesSource;
     });
 
-    if (searchTerm.trim()) return filtered;
+    if (query) return filtered;
 
     // Sort: pinned indicators first, then alphabetically
     return [...filtered].sort((a, b) => {
@@ -72,7 +78,11 @@ const WorldBankIndicatorList = () => {
       if (!aHasData && bHasData) return 1;
       return a.name.localeCompare(b.name);
     });
-  }, [indicators, searchTerm, topicFilter, sourceFilter, indicatorsWithData]);
+  }, [indicators, query, topicFilter, sourceFilter, indicatorsWithData]);
+  const { shown, showMore } = usePaged(
+    `${query}|${topicFilter}|${sourceFilter}`,
+    PAGE,
+  );
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -82,7 +92,7 @@ const WorldBankIndicatorList = () => {
           Indicators
         </Typography>
         <Typography variant="h6" color="text.secondary">
-          {filteredIndicators.length} indicators
+          {filteredIndicators.length.toLocaleString()} indicators
         </Typography>
       </Box>
 
@@ -148,17 +158,17 @@ const WorldBankIndicatorList = () => {
         </Box>
       ) : (
         <Grid container spacing={3}>
-          {filteredIndicators.slice(0, 50).map((indicator) => (
+          {filteredIndicators.slice(0, shown).map((indicator) => (
             <Grid size={{ xs: 12 }} key={indicator.id}>
               <IndicatorCard indicator={indicator} />
             </Grid>
           ))}
-          {filteredIndicators.length > 50 && (
-            <Grid size={{ xs: 12 }}>
-              <Typography variant="body2" color="text.secondary" align="center">
-                Showing 50 of {filteredIndicators.length} indicators. Use
-                filters to narrow results.
-              </Typography>
+          {shown < filteredIndicators.length && (
+            <Grid size={{ xs: 12 }} sx={{ textAlign: "center" }}>
+              <Button variant="outlined" onClick={showMore}>
+                Show more (
+                {(filteredIndicators.length - shown).toLocaleString()} left)
+              </Button>
             </Grid>
           )}
         </Grid>

@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import React from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 
@@ -21,6 +21,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import { HERO_GRADIENT } from "@/theme/brand";
 import { formatValue } from "@/utils/format";
 
 import ExpandableGridItem from "@Components/ui/ExpandableGridItem";
@@ -30,7 +31,11 @@ import ThemeIcon from "@Components/wb/ThemeIcon";
 import { THEME_STYLE } from "@Components/wb/ThemeIcon/themeStyle";
 
 import { curatedLabel, MAX_COUNTRIES, THEMES } from "@Models/catalog";
-import { selectRealCountryIds, toggleActiveCountry } from "@Models/worldbank";
+import {
+  addRecentCountry,
+  selectRealCountryIds,
+  toggleActiveCountry,
+} from "@Models/worldbank";
 import { rankOf } from "@Models/worldbank/api";
 import useLatestAll from "@Models/worldbank/useLatestAll";
 
@@ -117,6 +122,12 @@ const WorldBankCountryDetail = () => {
 
   const country = countries.find((c) => c.id === countryCode);
 
+  // Remember the visit once the country is known (unknown codes are not recorded).
+  const found = Boolean(country);
+  useEffect(() => {
+    if (found) dispatch(addRecentCountry(countryCode));
+  }, [dispatch, countryCode, found]);
+
   if (!country) {
     return (
       <Container maxWidth="lg" sx={{ py: 4 }}>
@@ -139,8 +150,7 @@ const WorldBankCountryDetail = () => {
           p: { xs: 3, md: 4 },
           mb: 4,
           color: "common.white",
-          background:
-            "linear-gradient(135deg, #21005D 0%, #6750A4 60%, #7D5260 100%)",
+          background: HERO_GRADIENT,
         }}
       >
         <Typography variant="h3" sx={{ fontWeight: 700 }}>

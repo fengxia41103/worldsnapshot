@@ -2,9 +2,9 @@
 title: World Snapshot redesign following DATA USA patterns
 type: plan
 jira: none
-status: active
+status: implemented
 owner: fengxia
-branch: refactor-2026-redesign
+branch: feat-dashboard-next
 ---
 
 # World Snapshot Redesign Plan
@@ -451,3 +451,32 @@ src/
 **Estimated Timeline:** 4 weeks (4 sprints)
 **Team Size:** 1-2 developers
 **Risk Level:** Medium (significant UI changes)
+
+---
+
+## Outcome
+
+Shipped 2026-12-27. Phases 1 and 3-6, 9 and 10 landed with the curated dashboard
+(`docs/plans/completed/curated-dashboard-plan.md`, PR #8). The rest landed on `feat-dashboard-next`.
+
+- [x] Phase 1 Home: hero, search, counts, theme cards, recently viewed, popular countries and
+  indicators.
+- [x] Phase 2 Navigation: top bar Browse menu (Countries, Indicators, Topics, Sources) and About.
+  New `/browse/topics` and `/browse/sources` index pages. The side navigation stays.
+- [x] Phase 3 Search: `/search?q=` plus the Ctrl+K palette.
+- [x] Phase 4-5 Card lists with filters, "Show more" and debounced search.
+- [x] Phase 6 Country profile with ranks and pinned indicators.
+- [x] Phase 7 DATA USA palette (`src/theme/brand.js`).
+- [x] Phase 8 `selectedIndicators`, `recentCountries`, `recentIndicators`, saved in localStorage.
+- [x] Phase 9-10 Routes including `/about`.
+
+Deviations:
+
+- No feature flag or gradual rollout: the old UI was replaced in one PR.
+- No `react-window`: lists page with "Show more" instead, which keeps the DOM small without a
+  new dependency.
+- Error, success and secondary-text colors are darker than the plan's values for contrast.
+- Component names follow the existing code (`IndicatorChartCard`, `GroupIndex`) rather than the
+  plan's `EntityCard`, `Badge`, `FilterChips`.
+
+Follow-up: none required. Success metrics (time to find, Lighthouse) were not measured.

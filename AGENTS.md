@@ -8,8 +8,7 @@ in the linked documents. CI keeps the links valid and this file under 150 lines
 
 World Snapshot: a client-side React SPA that visualizes World Bank indicators per country and lets
 users compare countries on a dashboard. There is no backend. All data comes from
-`api.worldbank.org` in the browser. The branch `refactor-2026-redesign` is rebuilding the UI
-after DATA USA (see the active plan).
+`api.worldbank.org` in the browser. The UI follows DATA USA (palette in `src/theme/brand.js`).
 
 ## Read first
 
@@ -32,7 +31,7 @@ after DATA USA (see the active plan).
 
 Current specs: [App overview](docs/specs/app-overview.md) ·
 [Dashboard, themes and search](docs/specs/dashboard.md).
-Active plan: [Redesign 2026](docs/plans/active/redesign-2026-plan.md).
+Active plans: none. New work starts from `develop` on a `feat-<name>` branch.
 
 ## Commands
 

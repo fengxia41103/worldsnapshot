@@ -37,7 +37,7 @@ react-router 7, Vite 7, Vitest 4, ESLint 9, Prettier 3. Node 22, npm. Same stack
 | `src/components/wb/` | World Bank components: `IndicatorChartCard`, `WorldMapCard`, `CountryPicker`, `CommandPalette`, `IndicatorGroupPage`, `ThemeIcon`, country profile, lists and cards. |
 | `src/components/common/` | FilterDrawer. |
 | `src/layouts/` | MainLayout, TopBar, NavBar, NavBarItem. |
-| `src/theme/` | MUI theme (Material Design 3 palette). |
+| `src/theme/` | MUI theme with the DATA USA palette; `brand.js` holds the raw colors for charts and gradients. |
 | `src2/` | Legacy React 16 app. Reference only. Described in `docs/design/legacy-components.md`. |
 | `vite.config.js` | Aliases, dev server (:3000), build output `build/`, Vitest config. |
 | `jsconfig.json` | Alias mirror for editors. |

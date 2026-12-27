@@ -2,6 +2,8 @@
 // storage is ignored so a bad value can never break the app.
 import { MAX_COUNTRIES } from "@Models/catalog";
 
+const MAX_RECENT = 8; // same as MAX_RECENT in models/worldbank
+
 export const STORAGE_KEY = "worldsnapshot:v1";
 
 const isCodeList = (v) =>
@@ -29,6 +31,12 @@ export const loadPreferences = (storage = globalThis.localStorage) => {
           : undefined;
       if (!out.selectedIndicators) delete out.selectedIndicators;
     }
+    ["recentCountries", "recentIndicators"].forEach((key) => {
+      const v = parsed[key];
+      if (Array.isArray(v) && (v.length === 0 || isCodeList(v))) {
+        out[key] = [...new Set(v)].slice(0, MAX_RECENT);
+      }
+    });
     return out;
   } catch {
     return {};
@@ -42,6 +50,8 @@ export const savePreferences = (wb, storage = globalThis.localStorage) => {
       JSON.stringify({
         activeCountries: wb.activeCountries,
         selectedIndicators: wb.selectedIndicators,
+        recentCountries: wb.recentCountries,
+        recentIndicators: wb.recentIndicators,
       }),
     );
   } catch {

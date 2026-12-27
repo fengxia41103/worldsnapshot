@@ -16,6 +16,8 @@ import {
   useTheme,
 } from "@mui/material";
 
+import BrowseMenu from "./BrowseMenu";
+
 const TopBar = ({
   onMobileNavOpen,
   onDesktopNavToggle,
@@ -60,6 +62,22 @@ const TopBar = ({
             World Snapshot
           </Typography>
         </RouterLink>
+
+        <Box sx={{ display: "flex", ml: { xs: 1, sm: 3 }, gap: 0.5 }}>
+          <BrowseMenu />
+          <Button
+            color="inherit"
+            component={RouterLink}
+            to="/about"
+            sx={{
+              textTransform: "none",
+              px: 1.5,
+              display: { xs: "none", sm: "inline-flex" },
+            }}
+          >
+            About
+          </Button>
+        </Box>
 
         <Box sx={{ flexGrow: 1 }} />
 

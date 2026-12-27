@@ -72,6 +72,27 @@ describe("preferences", () => {
     expect(saved.selectedIndicators).toContain("SP.DYN.CBRT.IN");
   });
 
+  it("round-trips recently viewed pages and drops bad entries", () => {
+    const storage = memoryStorage();
+    savePreferences(
+      {
+        activeCountries: ["USA"],
+        selectedIndicators: [],
+        recentCountries: ["JPN"],
+        recentIndicators: ["SP.POP.TOTL"],
+      },
+      storage,
+    );
+    expect(loadPreferences(storage)).toMatchObject({
+      recentCountries: ["JPN"],
+      recentIndicators: ["SP.POP.TOTL"],
+    });
+    const bad = memoryStorage({
+      [STORAGE_KEY]: JSON.stringify({ recentCountries: ["<b>"] }),
+    });
+    expect(loadPreferences(bad)).toEqual({});
+  });
+
   it("uses the defaults without saved preferences", () => {
     expect(createStore(memoryStorage()).getState().wb.activeCountries).toEqual(
       DEFAULT_COUNTRIES,

@@ -116,7 +116,15 @@ searching for keywords first.
 ### Navigation
 
 - The side navigation lists Home, Dashboard with each theme, World map and My indicators (badge
-  with the pinned count), Search, All indicators, Countries.
+  with the pinned count), Search, All indicators, Countries, About.
+- The top bar has "Browse" (a menu with Countries, Indicators, Topics, Sources) and "About".
+  `/browse/topics` lists topics A-Z and `/browse/sources` lists sources largest first, each with
+  its indicator count and a filter box.
+- WHEN a user opens a country or indicator page that exists THE SYSTEM SHALL record it as
+  recently viewed (most recent first, at most 8 of each, saved with the other preferences). Home
+  shows "Recently viewed" with a Clear button, then popular countries and indicators.
+- The country list shows 48 cards and the indicator list 50, each with "Show more". Their search
+  boxes apply 250 ms after typing stops.
 - On wide screens (`lg` and up) WHEN a user clicks the menu button in the top bar THE SYSTEM SHALL
   collapse the navigation to a 72 px icon rail (labels as tooltips, the pinned count on the
   icon) or expand it back to 240 px, and remember the choice in `localStorage`
