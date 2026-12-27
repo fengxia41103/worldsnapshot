@@ -135,6 +135,12 @@ export const CURATED_INDICATORS = [
   ).values(),
 ];
 
+// Indicators that describe what a country is like, for "most similar countries". Totals are left
+// out so a large and a small country with the same profile still match.
+export const SIMILARITY_INDICATORS = CURATED_INDICATORS.map((i) => i.id).filter(
+  (id) => !["NY.GDP.MKTP.CD", "SP.POP.TOTL"].includes(id),
+);
+
 export const findTheme = (id) =>
   [SNAPSHOT, ...THEMES].find((t) => t.id === id) || SNAPSHOT;
 

@@ -21,6 +21,7 @@ import ExpandableGridItem from "@Components/ui/ExpandableGridItem";
 import CountryPicker from "@Components/wb/CountryPicker";
 import IndicatorChartCard from "@Components/wb/IndicatorChartCard";
 import IndicatorSelector from "@Components/wb/IndicatorSelector";
+import ScatterCard from "@Components/wb/ScatterCard";
 import ThemeIcon from "@Components/wb/ThemeIcon";
 import WorldMapCard from "@Components/wb/WorldMapCard";
 
@@ -43,7 +44,18 @@ const MAP = {
   title: "World map",
   blurb: "Every country's latest value. Click a country for its profile",
 };
-const TABS = [SNAPSHOT, ...THEMES, MAP, MINE];
+const SCATTER = {
+  id: "scatter",
+  title: "Relationships",
+  blurb: "How two indicators move together across every country",
+};
+const TABS = [SNAPSHOT, ...THEMES, MAP, SCATTER, MINE];
+
+const DEFAULT_X = "NY.GDP.PCAP.CD";
+const DEFAULT_Y = "SP.DYN.LE00.IN";
+const curated = (id, fallback) =>
+  CURATED_INDICATORS.find((i) => i.id === id) ||
+  CURATED_INDICATORS.find((i) => i.id === fallback);
 
 // Changes some query params and keeps the rest (countries, theme, indicator).
 const withParams = (changes) => (prev) => {
@@ -70,8 +82,27 @@ const Dashboard = () => {
     CURATED_INDICATORS.find((i) => i.id === params.get("indicator")) ||
     CURATED_INDICATORS[0];
 
+  const xIndicator = curated(params.get("x"), DEFAULT_X);
+  const yIndicator = curated(params.get("y"), DEFAULT_Y);
+  const indicatorSelect = (label, value, key) => (
+    <TextField
+      select
+      size="small"
+      label={label}
+      value={value}
+      onChange={(e) => setParams(withParams({ [key]: e.target.value }))}
+      sx={{ minWidth: 240 }}
+    >
+      {CURATED_INDICATORS.map((i) => (
+        <MenuItem key={i.id} value={i.id}>
+          {i.label}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+
   const cards =
-    tab.id === MAP.id
+    tab.id === MAP.id || tab.id === SCATTER.id
       ? []
       : tab.id === MINE.id
         ? pinned.map((id) => ({
@@ -135,14 +166,27 @@ const Dashboard = () => {
       >
         <Typography variant="body1" color="text.secondary">
           {tab.blurb}.
-          {tab.id === MAP.id
+          {tab.id === MAP.id || tab.id === SCATTER.id
             ? ""
             : " Click a title for details, or switch between trend and ranking."}
         </Typography>
         {tab.id === MINE.id && <IndicatorSelector />}
       </Box>
 
-      {tab.id === MAP.id ? (
+      {tab.id === SCATTER.id ? (
+        <ScatterCard
+          xId={xIndicator.id}
+          yId={yIndicator.id}
+          xLabel={xIndicator.label}
+          yLabel={yIndicator.label}
+          action={
+            <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+              {indicatorSelect("X axis", xIndicator.id, "x")}
+              {indicatorSelect("Y axis", yIndicator.id, "y")}
+            </Box>
+          }
+        />
+      ) : tab.id === MAP.id ? (
         <WorldMapCard
           key={mapIndicator.id}
           indicatorId={mapIndicator.id}

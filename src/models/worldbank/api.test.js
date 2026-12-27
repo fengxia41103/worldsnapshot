@@ -105,6 +105,10 @@ describe("latest values for all countries", () => {
           { ...row("JPN", "Japan", "2024", 84.0) },
           { ...row("SSD", "South Sudan", "2024", null) },
           { ...row("WLD", "World", "2023", 73.2) },
+          {
+            ...row("", "Upper middle income", "2024", 76),
+            country: { id: "XT", value: "Upper middle income" },
+          },
         ],
       ]),
     );
@@ -113,6 +117,8 @@ describe("latest values for all countries", () => {
     expect(latest).toEqual([
       { code: "JPN", name: "Japan", year: "2024", value: 84 },
       { code: "WLD", name: "World", year: "2023", value: 73.2 },
+      // income groups have no ISO3 code and are keyed by their 2-letter id
+      { code: "XT", name: "Upper middle income", year: "2024", value: 76 },
     ]);
     expect(fetchMock.mock.calls[0][0]).toContain(
       "/country/all/indicator/SP.DYN.LE00.IN?mrnev=1&format=json&per_page=500",

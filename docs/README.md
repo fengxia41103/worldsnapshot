@@ -29,6 +29,7 @@ Excluded from agent context (`.aiexclude`). Open one only when needed; its durab
 |---|---|---|---|
 | none | implemented |  | [World Snapshot redesign following DATA USA patterns](plans/completed/redesign-2026-plan.md) |
 | none | implemented |  | [Curated dashboard, default countries and indicator search fix](plans/completed/curated-dashboard-plan.md) |
+| none | implemented |  | [Analysis views - relationships, peer averages, similar countries](plans/completed/analysis-plan.md) |
 
 ## Decisions: why we chose it
 

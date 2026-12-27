@@ -27,10 +27,17 @@ import { formatValue } from "@/utils/format";
 import ExpandableGridItem from "@Components/ui/ExpandableGridItem";
 import LazyMount from "@Components/ui/LazyMount";
 import IndicatorChartCard from "@Components/wb/IndicatorChartCard";
+import SimilarCountries from "@Components/wb/SimilarCountries";
 import ThemeIcon from "@Components/wb/ThemeIcon";
 import { THEME_STYLE } from "@Components/wb/ThemeIcon/themeStyle";
 
-import { curatedLabel, MAX_COUNTRIES, THEMES } from "@Models/catalog";
+import { peerGroups } from "@Models/analysis/peers";
+import {
+  curatedLabel,
+  MAX_COUNTRIES,
+  SIMILARITY_INDICATORS,
+  THEMES,
+} from "@Models/catalog";
 import {
   addRecentCountry,
   selectRealCountryIds,
@@ -42,7 +49,14 @@ import useLatestAll from "@Models/worldbank/useLatestAll";
 import { ordinal } from "./ordinal";
 
 /** Latest value of one indicator for this country and its rank among all countries. */
-const StatTile = ({ indicatorId, label, countryCode, color, visible }) => {
+const StatTile = ({
+  indicatorId,
+  label,
+  countryCode,
+  color,
+  visible,
+  peers = [],
+}) => {
   const navigate = useNavigate();
   const realIds = useSelector(selectRealCountryIds);
   const { status, data } = useLatestAll(indicatorId, visible);
@@ -55,6 +69,16 @@ const StatTile = ({ indicatorId, label, countryCode, color, visible }) => {
       status === "success" && data.find((d) => d.code === countryCode);
     const rank =
       own && realIds.size > 0 ? rankOf(data, countryCode, realIds) : null;
+    const peerText =
+      status === "success"
+        ? peers
+            .map((p) => {
+              const v = data.find((d) => d.code === p.code);
+              return v ? `${p.label} ${formatValue(v.value)}` : null;
+            })
+            .filter(Boolean)
+            .join(" · ")
+        : "";
     body = own ? (
       <>
         <Typography variant="h4" sx={{ fontWeight: 700 }}>
@@ -77,6 +101,15 @@ const StatTile = ({ indicatorId, label, countryCode, color, visible }) => {
               "& .MuiLinearProgress-bar": { bgcolor: color },
             }}
           />
+        )}
+        {peerText && (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ display: "block", mt: 1 }}
+          >
+            {peerText}
+          </Typography>
         )}
       </>
     ) : (
@@ -109,6 +142,9 @@ StatTile.propTypes = {
   countryCode: PropTypes.string.isRequired,
   color: PropTypes.string.isRequired,
   visible: PropTypes.bool.isRequired,
+  peers: PropTypes.arrayOf(
+    PropTypes.shape({ code: PropTypes.string, label: PropTypes.string }),
+  ),
 };
 
 const WorldBankCountryDetail = () => {
@@ -141,6 +177,7 @@ const WorldBankCountryDetail = () => {
   const compared = activeCountries.includes(countryCode);
   const full = !compared && activeCountries.length >= MAX_COUNTRIES;
   const nameOf = (id) => indicators.find((i) => i.id === id)?.name || id;
+  const peers = peerGroups(country);
 
   return (
     <Container maxWidth="lg" sx={{ py: 2 }}>
@@ -202,6 +239,22 @@ const WorldBankCountryDetail = () => {
         </Box>
       </Paper>
 
+      <Box sx={{ mb: 5 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
+          Most similar countries
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 2 }}>
+          Closest across {SIMILARITY_INDICATORS.length} per-person and rate
+          indicators below, each weighted equally. Size (total GDP and
+          population) is left out.
+        </Typography>
+        <LazyMount minHeight={92}>
+          {(visible) => (
+            <SimilarCountries countryCode={countryCode} visible={visible} />
+          )}
+        </LazyMount>
+      </Box>
+
       {THEMES.map((theme) => (
         <Box key={theme.id} sx={{ mb: 5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
@@ -229,6 +282,7 @@ const WorldBankCountryDetail = () => {
                       countryCode={countryCode}
                       color={THEME_STYLE[theme.id].color}
                       visible={visible}
+                      peers={peers}
                     />
                   </Grid>
                 ))}
@@ -243,7 +297,7 @@ const WorldBankCountryDetail = () => {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
             <ThemeIcon theme="mine" />
             <Typography variant="h5" sx={{ fontWeight: 700 }}>
-              My indicators, compared with the world
+              My indicators, compared with its peers
             </Typography>
           </Box>
           <Grid container spacing={3}>
@@ -253,7 +307,7 @@ const WorldBankCountryDetail = () => {
                   <IndicatorChartCard
                     {...expand}
                     indicatorId={id}
-                    countryCodes={[countryCode, "WLD"]}
+                    countryCodes={[countryCode, ...peers.map((p) => p.code)]}
                     title={curatedLabel(id) || nameOf(id)}
                     subtitle={nameOf(id)}
                   />

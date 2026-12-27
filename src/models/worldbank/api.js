@@ -136,16 +136,22 @@ export const fetchLatestAll = async (indicatorId) => {
     `country/all/indicator/${encodeURIComponent(indicatorId)}?mrnev=1`,
     LATEST_PAGE_SIZE,
   );
-  return rows
-    .filter(
-      (r) => r.value !== null && r.value !== undefined && r.countryiso3code,
-    )
-    .map((r) => ({
-      code: r.countryiso3code,
-      name: r.country?.value || r.countryiso3code,
-      year: r.date,
-      value: Number(r.value),
-    }));
+  return (
+    rows
+      // Income groups have no ISO3 code; their 2-letter id (XD, XT, ...) identifies them.
+      .filter(
+        (r) =>
+          r.value !== null &&
+          r.value !== undefined &&
+          (r.countryiso3code || r.country?.id),
+      )
+      .map((r) => ({
+        code: r.countryiso3code || r.country.id,
+        name: r.country?.value || r.countryiso3code,
+        year: r.date,
+        value: Number(r.value),
+      }))
+  );
 };
 
 /**

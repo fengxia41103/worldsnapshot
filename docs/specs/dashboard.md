@@ -5,8 +5,12 @@ status: living
 owner: fengxia
 last_verified: 2026-12-27
 plans:
+  - docs/plans/completed/analysis-plan.md
   - docs/plans/completed/curated-dashboard-plan.md
 code:
+  - src/models/analysis/
+  - src/components/wb/ScatterCard/
+  - src/components/wb/SimilarCountries/index.jsx
   - src/models/persist.js
   - src/models/hooks/useCountriesInUrl.js
   - src/models/worldbank/requestCache.js
@@ -57,7 +61,7 @@ searching for keywords first.
 ### Dashboard (`/dashboard`)
 
 - THE SYSTEM SHALL show tabs: Snapshot, Economy, People, Health, Education, Environment,
-  Technology, World map, My indicators. The tab is in the URL as `?theme=<id>`; unknown or missing means
+  Technology, World map, Relationships, My indicators. The tab is in the URL as `?theme=<id>`; unknown or missing means
   Snapshot.
 - Snapshot shows eight headline indicators as rankings. Theme tabs show 3 to 6 indicators as
   trends. Each card can switch between Trend (lines over time) and Ranking (latest value per
@@ -72,6 +76,13 @@ searching for keywords first.
   default the first curated indicator). The color scale is logarithmic when all values are
   positive and span more than 100x. WHEN a user clicks a country THE SYSTEM SHALL open its
   profile.
+- Relationships (`?theme=scatter&x=<id>&y=<id>`, defaults GDP per person and life expectancy,
+  both from the curated indicators) plots every real country with both latest values, colored
+  by region, selected countries larger and labeled. An axis is logarithmic when its values are
+  all positive and span more than 100x; the trend line, correlation `r` and residuals use the
+  plotted scales. Below the chart: country count, `r` in words, and the 5 countries furthest
+  above and below the line with the value the line predicts. Fewer than 10 countries: no line.
+  Clicking a dot opens the profile. The caption says correlation does not show cause.
 - WHEN a card scrolls within 300 px of the viewport THE SYSTEM SHALL fetch its data once, for all
   selected countries in one request (`country/A;B;C/indicator/X?date=1990:<this year>`).
 - THE SYSTEM SHALL cache results per request for the session (`requestCache.js`, not Redux).
@@ -104,7 +115,15 @@ searching for keywords first.
 - WHEN a user opens a profile THE SYSTEM SHALL show, per theme, each curated indicator's latest
   value, its year and "Nth highest of M", where M counts countries with a value (regions and
   income groups excluded), with a bar for the position.
-- Pinned indicators are charted for the country against the World (`WLD`).
+- Each tile also shows the latest value for the country's region, its income group (unless "Not
+  classified") and the World. Income groups are referenced by their 2-letter code (`XD`, `XT`,
+  `XN`, `XM`) because the API returns them without an ISO3 code.
+- Pinned indicators are charted for the country against its region, income group and World.
+- "Most similar countries" lists the 5 closest real countries over the curated indicators except
+  total GDP and population: values log-transformed where an axis would be logarithmic, z-scored
+  across countries, distance = root mean square difference over shared indicators. A candidate
+  must share at least 60% (and 3) of the country's indicators. "Compare these on the dashboard"
+  opens `/dashboard?countries=<country and the 5>&theme=snapshot`.
 - Values come from `country/all/indicator/X?mrnev=1&per_page=500`, the same request as the map.
 
 ### Topic and source pages
@@ -115,7 +134,7 @@ searching for keywords first.
 
 ### Navigation
 
-- The side navigation lists Home, Dashboard with each theme, World map and My indicators (badge
+- The side navigation lists Home, Dashboard with each theme, World map, Relationships and My indicators (badge
   with the pinned count), Search, All indicators, Countries, About.
 - The top bar has "Browse" (a menu with Countries, Indicators, Topics, Sources) and "About".
   `/browse/topics` lists topics A-Z and `/browse/sources` lists sources largest first, each with
